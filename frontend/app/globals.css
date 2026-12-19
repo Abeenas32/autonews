@@ -1,0 +1,110 @@
+@import "tailwindcss";
+
+/* A steel filing cabinet: cool grey drawer, white sheets, and the only strong
+   color comes from the user's own categories. */
+:root {
+  color-scheme: light dark;
+  --drawer: #dde3e9;
+  --sheet: #ffffff;
+  --ink: #14202b;
+  --muted: #50616f;
+  --line: #cbd4dc;
+  --action: #1d4ed8;
+  --danger: #b42318;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --drawer: #18222c;
+    --sheet: #22303c;
+    --ink: #eaf0f5;
+    --muted: #a9b8c5;
+    --line: #3b4c5a;
+    --action: #9dbdff;
+    --danger: #ffb0a6;
+  }
+}
+
+@theme inline {
+  --color-drawer: var(--drawer);
+  --color-sheet: var(--sheet);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-action: var(--action);
+  --color-danger: var(--danger);
+  --font-sans: var(--font-anek), system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    background: var(--drawer);
+    color: var(--ink);
+    font-size: 1.0625rem;
+    line-height: 1.55;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--action);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* Folder tabs. --tab is the category color, --tab-text is readable on it. */
+@utility folder-tab {
+  background: color-mix(in oklab, var(--tab) 24%, var(--sheet));
+  color: var(--ink);
+  border-radius: 0.6rem 0.6rem 0 0;
+  font-stretch: 85%;
+
+  &:hover {
+    background: color-mix(in oklab, var(--tab) 42%, var(--sheet));
+  }
+
+  &[aria-current="page"] {
+    background: var(--tab);
+    color: var(--tab-text);
+  }
+}
+
+@utility field {
+  width: 100%;
+  border: 1px solid var(--muted);
+  border-radius: 0.375rem;
+  background: var(--sheet);
+  color: var(--ink);
+  /* Anek sits high in its line box, so the top gets a little more room. */
+  padding: 0.5625rem 0.75rem 0.4375rem;
+}
+
+@utility button {
+  min-height: 2.5rem;
+  border: 1px solid var(--muted);
+  border-radius: 0.375rem;
+  padding: 0.5rem 0.875rem 0.25rem;
+  font-weight: 500;
+
+  &:hover {
+    border-color: var(--ink);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+  }
+}
+
+@utility button-primary {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--sheet);
+}
