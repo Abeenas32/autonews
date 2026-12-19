@@ -1,0 +1,152 @@
+from collections.abc import AsyncIterator
+from datetime import UTC, datetime, timedelta
+
+import httpx
+import pytest
+import respx
+
+from app.core.config import Settings
+from app.services.fetchers.base import FetchError, RawArticle
+from app.services.fetchers.extract import full_text
+from app.services.fetchers.http import PoliteClient
+from app.services.fetchers.rss import RSSFetcher, parse_feed
+from app.services.fetchers.urls import is_public_http_url, strip_tracking, url_hash
+from app.services.ingest import select_recent
+
+NOW = datetime(2026, 12, 19, 12, tzinfo=UTC)
+FEED = b"""<?xml version="1.0"?><rss version="2.0"><channel><title>T</title>
+<item><title>Cup &amp;amp; final</title><link>https://example.com/a?utm_source=rss&amp;id=1</link>
+<description>&lt;p&gt;First.&lt;/p&gt;&lt;script&gt;bad()&lt;/script&gt;&lt;p&gt;Second.&lt;/p&gt;</description>
+<pubDate>Fri, 18 Dec 2026 10:00:00 GMT</pubDate></item>
+<item><title>From the future</title><link>https://example.com/b</link>
+<pubDate>Fri, 18 Dec 2099 10:00:00 GMT</pubDate></item>
+<item><title>Internal</title><link>http://localhost/admin</link></item>
+<item><title></title><link>https://example.com/untitled</link></item>
+</channel></rss>"""
+
+
+@pytest.fixture
+async def client(settings: Settings) -> AsyncIterator[PoliteClient]:
+    async with PoliteClient(settings) as polite:
+        yield polite
+
+
+@pytest.mark.parametrize(
+    "variant",
+    [
+        "http://www.Example.com/story/",
+        "https://example.com/story?utm_source=x&fbclid=y",
+        "https://example.com/story?at_medium=RSS#comments",
+        "https://example.com:443//story",
+    ],
+)
+def test_variants_of_a_url_share_one_hash(variant: str) -> None:
+    assert url_hash(variant) == url_hash("https://example.com/story")
+
+
+def test_meaningful_query_parameters_matter() -> None:
+    assert url_hash("https://e.com/?id=1&p=2") == url_hash("https://e.com/?p=2&id=1")
+    assert url_hash("https://e.com/?id=1") != url_hash("https://e.com/?id=2")
+    assert strip_tracking("https://e.com/a/?id=1&utm_medium=x") == "https://e.com/a/?id=1"
+
+
+@pytest.mark.parametrize(
+    ("url", "public"),
+    [
+        ("https://example.com/a", True),
+        ("ftp://example.com/a", False),
+        ("javascript:alert(1)", False),
+        ("http://localhost:8000", False),
+        ("http://127.0.0.1/", False),
+        ("http://169.254.169.254/latest", False),
+        ("http://[::1]/", False),
+        ("http://[broken", False),
+        ("", False),
+    ],
+)
+def test_is_public_http_url(url: str, public: bool) -> None:
+    assert is_public_http_url(url) is public
+
+
+def test_parse_feed() -> None:
+    first, future = parse_feed(FEED, NOW)
+    assert first.url == "https://example.com/a?id=1"
+    assert first.title == "Cup & final"
+    assert first.text == "First.\nSecond."
+    assert first.published_at == datetime(2026, 12, 18, 10, tzinfo=UTC)
+    assert future.published_at == NOW
+
+
+def test_parse_feed_rejects_html_but_accepts_an_empty_feed() -> None:
+    with pytest.raises(FetchError):
+        parse_feed(b"<!doctype html><html><body>Not found</body></html>", NOW)
+    assert parse_feed(b'<rss version="2.0"><channel><title>T</title></channel></rss>', NOW) == []
+
+
+@respx.mock
+async def test_rss_fetcher_ignores_the_content_type(client: PoliteClient) -> None:
+    route = respx.get("https://example.com/feed").respond(
+        content=FEED, headers={"content-type": "text/html"}
+    )
+    assert len(await RSSFetcher(client).fetch("https://example.com/feed")) == 2
+    assert route.calls.last.request.headers["user-agent"].startswith("NewsAgent/")
+
+
+@respx.mock
+async def test_client_errors_become_fetch_errors(settings: Settings) -> None:
+    respx.get("https://example.com/500").respond(500)
+    respx.get("https://example.com/slow").mock(side_effect=httpx.ReadTimeout("slow"))
+    respx.get("https://example.com/big").respond(content=b"x" * 200)
+    small = settings.model_copy(update={"fetch_max_bytes": 100})
+    async with PoliteClient(small) as client:
+        for path in ("500", "slow", "big"):
+            with pytest.raises(FetchError):
+                await client.get(f"https://example.com/{path}")
+
+
+PAGE = "<html><body><article>" + "<p>A full paragraph about the match.</p>" * 40 + "</article>"
+
+
+@respx.mock
+async def test_short_text_is_replaced_by_the_page_text(client: PoliteClient) -> None:
+    respx.get("https://example.com/robots.txt").respond(404)
+    respx.get("https://example.com/a").respond(html=PAGE)
+    assert "full paragraph" in await full_text(client, "https://example.com/a", "Snippet")
+
+
+@respx.mock
+async def test_long_feed_text_needs_no_request(client: PoliteClient) -> None:
+    text = "word " * 300
+    assert await full_text(client, "https://example.com/a", text) == text
+    assert not respx.calls
+
+
+@respx.mock
+async def test_snippet_is_kept_when_the_page_is_unavailable(client: PoliteClient) -> None:
+    respx.get("https://example.com/robots.txt").respond(404)
+    respx.get("https://example.com/a").respond(403)
+    assert await full_text(client, "https://example.com/a", "Snip\x00pet") == "Snippet"
+
+
+@respx.mock
+async def test_robots_txt_is_respected(client: PoliteClient) -> None:
+    respx.get("https://example.com/robots.txt").respond(text="User-agent: *\nDisallow: /a")
+    page = respx.get("https://example.com/a").respond(html=PAGE)
+    assert await full_text(client, "https://example.com/a", "Snippet") == "Snippet"
+    assert not page.called
+
+
+def test_select_recent_drops_old_and_duplicate_items(settings: Settings) -> None:
+    now = datetime.now(UTC)
+
+    def item(url: str, age_days: int) -> RawArticle:
+        return RawArticle(url=url, title="T", text="", published_at=now - timedelta(days=age_days))
+
+    items = [
+        item("https://e.com/old", 30),
+        item("https://e.com/2", 2),
+        item("https://e.com/1", 1),
+        item("https://e.com/1?utm_source=x", 1),
+    ]
+    selected = [i.url for i in select_recent(items, settings).values()]
+    assert selected == ["https://e.com/1", "https://e.com/2"]
