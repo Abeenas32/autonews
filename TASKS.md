@@ -15,9 +15,9 @@ Features: source fetching, LLM summaries, custom categories, auto-categorization
 - [x] Local Postgres + `pgvector` in Docker
 - [ ] Create Supabase project and point `DATABASE_URL` at it (the migration enables `pgvector`)
 - [x] Backend skeleton: FastAPI app, config, DB session, health endpoint
-- [ ] Frontend skeleton: Next.js + TypeScript + Tailwind
+- [x] Frontend skeleton: Next.js + TypeScript + Tailwind
 - [x] CI workflow, backend: ruff, mypy, pytest
-- [ ] CI workflow, frontend: lint + typecheck
+- [x] CI workflow, frontend: lint + typecheck
 
 ### Data
 - [x] Tables: `sources`, `articles`, `categories`, `article_categories`, `llm_calls`
@@ -33,7 +33,7 @@ Features: source fetching, LLM summaries, custom categories, auto-categorization
 - [x] Seed defaults: AI, Tech, Sports, World, Business, Science, Nepal, Other
 - [x] API: create / list / update / delete / reorder categories
 - [x] Optional: link sources to categories (source hint)
-- [ ] Category manager page in the frontend
+- [x] Category manager page in the frontend
 
 ### AI: summarize + categorize
 - [ ] LLM provider interface (NVIDIA primary, then Gemini, then Groq)
@@ -45,10 +45,10 @@ Features: source fetching, LLM summaries, custom categories, auto-categorization
 - [ ] Log every LLM call to `llm_calls`
 
 ### Dashboard
-- [ ] Tabs from the user's categories (in their order)
-- [ ] News card: headline, intro, source, time ago, link
-- [ ] "All" tab + simple search box
-- [ ] Mobile-friendly layout
+- [x] Tabs from the user's categories (in their order)
+- [x] News card: headline, intro, source, time ago, link
+- [x] "All" tab + simple search box
+- [x] Mobile-friendly layout
 
 ✅ **Done when:** you create a category like "Cricket" and its tab fills with summarized, matching news.
 
@@ -81,7 +81,7 @@ Features: watchlist + smart alerts (#5), Telegram digest (#6), free hosting (#7)
 - [ ] Match new stories against the watchlist (entity extraction + embeddings)
 - [ ] LLM importance check before sending an alert; dedupe alerts per story
 - [ ] GitHub Actions: `pipeline.yml` (every 2–3 h), `digest.yml` (daily)
-- [ ] Require a token on API endpoints that change data or use LLM quota (before deploying)
+- [ ] Require a token on API endpoints that change data or use LLM quota and put the frontend behind a login (before deploying)
 - [ ] Deploy frontend to Vercel, API to Render/Railway free tier
 - [ ] Health check + failure notification (Telegram message on pipeline error)
 

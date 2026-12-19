@@ -59,7 +59,7 @@ Two halves:
 | **RAG service** | Hybrid retrieval (vector + full-text), RRF fusion, cross-encoder rerank, cited answer. |
 | **Timeline builder** | Links stories across days into threads; LLM writes timeline entries. |
 | **API (FastAPI)** | REST endpoints for frontend and MCP server. |
-| **Frontend (Next.js)** | Feed, category tabs, category manager, story page, chat, watchlist. |
+| **Frontend (Next.js)** | Feed, category tabs, category manager, story page, chat, watchlist. Pages are rendered on the server and changes use server actions, so browsers never call the API and an API token stays secret. |
 | **MCP server** | Exposes read-only news tools to AI assistants. |
 
 ## 3. Data model
@@ -100,7 +100,7 @@ Indexes: HNSW on vector columns, GIN on `tsv`, unique on `url_hash` and `(watchl
 
 ### 4.1 Ingestion pipeline (every 2–3 h)
 1. Load enabled sources → fetch items → canonicalize URL → skip existing `url_hash`.
-2. Extract text; compute `content_hash`; skip if already summarized; reuse the summary of an article with the same hash. After 3 invalid LLM answers an article is given up; provider outages do not count.
+2. Extract text; when a feed has no dates or stamps many items with the same one, read the date from the article page; compute `content_hash`; skip if already summarized; reuse the summary of an article with the same hash. After 3 invalid LLM answers an article is given up; provider outages do not count.
 3. Load enabled categories (name + description + keywords).
 4. LLM: summarize + categorize → validate JSON → save; unknown category → `Other`.
 5. Embed `headline + intro` → `articles.embedding`.

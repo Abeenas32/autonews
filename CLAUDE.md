@@ -29,7 +29,7 @@ See `ARCH.md` for architecture and `TASKS.md` for the roadmap and current progre
 
 ## Repository layout
 
-Entries marked `(P2)`–`(P5)` or "next" do not exist yet; create them in that phase.
+Entries marked `(P2)`–`(P5)` do not exist yet; create them in that phase.
 
 ```
 docker-compose.yml  # local Postgres + pgvector
@@ -61,10 +61,12 @@ backend/
   scripts/          # development helpers
   tests/            # mirrors app/: api/, core/, pipeline/, services/, utils/
   evals/            # evaluation sets and scripts that call real models
-frontend/           # (next)
-  app/              # pages: feed, category tabs, categories manager, chat, watchlist, story/[id]
+frontend/
+  app/              # pages: feed (/), categories manager (/categories); chat, watchlist, story/[id] later
+    actions.ts      # server actions: every change goes through here
   components/
-  lib/              # API client, types
+  lib/              # API client (server only), types, formatting
+  tests/            # Vitest
 .github/workflows/  # ci.yml; pipeline.yml, digest.yml (P3, cron)
 ```
 
@@ -110,13 +112,16 @@ EMBEDDING_PROVIDER=gemini        # gemini | local
 LLM_PROVIDERS=nvidia,gemini,groq # order to try
 TELEGRAM_BOT_TOKEN=
 TELEGRAM_CHAT_ID=
-NEXT_PUBLIC_API_URL=
+
+# frontend/.env.local (template: frontend/.env.example)
+API_URL=http://127.0.0.1:8000    # server only, never sent to the browser
+NEWS_TIME_ZONE=Asia/Kathmandu
 ```
 
 ## Conventions
 
 - **Python:** type hints everywhere, Pydantic models at every boundary, `async` for I/O, `ruff` + `mypy` clean.
-- **TypeScript:** strict mode, no `any`, shared API types in `frontend/lib/types.ts`.
+- **TypeScript:** strict mode, no `any`, shared API types in `frontend/lib/types.ts`. Only server code calls the API (`lib/api.ts`); client components use server actions.
 - **LLM calls:** always go through `services/llm/` providers. Never call a vendor SDK directly from business logic. Every call asks for **structured JSON output** validated by a Pydantic schema, and retries/falls back on failure.
 - **Prompts** live in `services/llm/prompts/` as versioned files, not inline strings.
 - **Categories are data, not code.** Never hardcode the category list; always load it from the `categories` table and pass names + descriptions to the classifier.
