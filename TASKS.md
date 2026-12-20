@@ -2,7 +2,7 @@
 
 Roadmap for features 1–12. Tick items as they are done. Each phase ends with something working.
 
-**Current phase:** Phase 1
+**Current phase:** Phases 2–4 are built. Open items need accounts or keys: see [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ---
 
@@ -36,13 +36,13 @@ Features: source fetching, LLM summaries, custom categories, auto-categorization
 - [x] Category manager page in the frontend
 
 ### AI: summarize + categorize
-- [ ] LLM provider interface (NVIDIA primary, then Gemini, then Groq)
-- [ ] Prompt: headline + 2–3 line intro + categories (from the live category list) + tags, as JSON
-- [ ] Pydantic validation + retry on bad output
-- [ ] Multi-category support; "Other" when nothing fits
-- [ ] Cache: skip articles already summarized (content hash)
-- [ ] "Re-sort recent articles" action when categories change
-- [ ] Log every LLM call to `llm_calls`
+- [x] LLM provider interface (NVIDIA primary, then Gemini, then Groq)
+- [x] Prompt: headline + 2–3 line intro + categories (from the live category list) + tags, as JSON
+- [x] Pydantic validation + retry on bad output
+- [x] Multi-category support; "Other" when nothing fits
+- [x] Cache: skip articles already summarized (content hash)
+- [x] "Re-sort recent articles" action when categories change
+- [x] Log every LLM call to `llm_calls`
 
 ### Dashboard
 - [x] Tabs from the user's categories (in their order)
@@ -57,16 +57,16 @@ Features: source fetching, LLM summaries, custom categories, auto-categorization
 ## Phase 2 — Smart feed
 Features: duplicate merging (#3), ranking for you (#4)
 
-- [ ] Embedding provider interface (Gemini / local sentence-transformers)
-- [ ] Embed each article (title + summary) into pgvector
-- [ ] Clustering: group articles about the same event (cosine similarity threshold, time window)
-- [ ] `stories` table; story card shows "covered by N sources" + source list
-- [ ] LLM writes one merged summary per story
-- [ ] 👍/👎 feedback API + buttons
-- [ ] Interest profile from rated stories (embedding centroid / KNN)
-- [ ] Ranking score = interest match + recency + coverage count + source weight
-- [ ] "Top 5 for you" section
-- [ ] Tune threshold with a small labelled set of duplicate / non-duplicate pairs
+- [x] Embedding provider interface (NVIDIA / Gemini / local)
+- [x] Embed each article (title + summary) into pgvector
+- [x] Clustering: group articles about the same event (cosine similarity threshold, time window)
+- [x] `stories` table; story card shows "covered by N sources" + source list
+- [x] LLM writes one merged summary per story
+- [x] 👍/👎 feedback API + buttons
+- [x] Interest profile from rated stories (centroid, computed while reading)
+- [x] Ranking score = interest match + recency + coverage count + source weight
+- [x] "Top 5 for you" section
+- [ ] Tune threshold with a small labelled set of duplicate / non-duplicate pairs (local model: 0.80; Gemini: 0.89; NVIDIA: run `python -m evals.run_cluster_eval` with a key)
 
 ✅ **Done when:** no repeated stories, and the feed reorders after you rate stories.
 
@@ -75,15 +75,15 @@ Features: duplicate merging (#3), ranking for you (#4)
 ## Phase 3 — Alerts, digest, free hosting
 Features: watchlist + smart alerts (#5), Telegram digest (#6), free hosting (#7)
 
-- [ ] Create Telegram bot; store token + chat ID as secrets
-- [ ] Daily digest: top 10 stories, grouped by category (07:00 Nepal time)
-- [ ] `watchlist` table + watchlist page (topics, people, teams, companies)
-- [ ] Match new stories against the watchlist (entity extraction + embeddings)
-- [ ] LLM importance check before sending an alert; dedupe alerts per story
-- [ ] GitHub Actions: `pipeline.yml` (every 2–3 h), `digest.yml` (daily)
-- [ ] Require a token on API endpoints that change data or use LLM quota and put the frontend behind a login (before deploying)
-- [ ] Deploy frontend to Vercel, API to Render/Railway free tier
-- [ ] Health check + failure notification (Telegram message on pipeline error)
+- [ ] Create Telegram bot; store token + chat ID as secrets (code is ready)
+- [x] Daily digest: top 10 stories, grouped by category (07:00 Nepal time)
+- [x] `watchlist` table + watchlist page (topics, people, teams, companies)
+- [x] Match new stories against the watchlist (whole words in headlines and tags + embeddings for topics)
+- [x] LLM importance check before sending an alert; dedupe alerts per story
+- [x] GitHub Actions: `pipeline.yml` (every 2–3 h), `digest.yml` (daily)
+- [x] Require a token on API endpoints that change data or use LLM quota and put the frontend behind a login (before deploying)
+- [ ] Deploy frontend to Vercel, API to Render (config and guide are ready)
+- [x] Health check + failure notification (Telegram message on pipeline error)
 
 ✅ **Done when:** it runs by itself for free, and you get the morning digest and alerts on your phone.
 
@@ -92,16 +92,16 @@ Features: watchlist + smart alerts (#5), Telegram digest (#6), free hosting (#7)
 ## Phase 4 — Chat with your news
 Features: RAG chat (#8), hybrid search + reranker (#9)
 
-- [ ] Chunk articles; embed chunks into `article_chunks` (pgvector)
-- [ ] Basic RAG: question → vector search → LLM answer with citations
-- [ ] Filters: date range, category
-- [ ] Keyword search with Postgres full-text search (`tsvector`)
-- [ ] Hybrid merge (Reciprocal Rank Fusion)
-- [ ] Cross-encoder reranker on top-k candidates
-- [ ] Eval set: ~50 questions with expected source articles
-- [ ] Measure Recall@5 / MRR: vector-only vs hybrid vs hybrid + rerank; record results in README
-- [ ] Chat page with streamed answers and clickable sources
-- [ ] Prompt-injection guard: article chunks wrapped as untrusted data
+- [x] Chunk articles; embed chunks into `article_chunks` (pgvector)
+- [x] Basic RAG: question → vector search → LLM answer with citations
+- [x] Filters: date range, category
+- [x] Keyword search with Postgres full-text search (`tsvector`)
+- [x] Hybrid merge (Reciprocal Rank Fusion)
+- [x] Cross-encoder reranker on top-k candidates
+- [x] Eval set: ~50 questions with expected source articles
+- [x] Measure Recall@5 / MRR: vector-only vs hybrid vs hybrid + rerank; record results in README
+- [x] Chat page with streamed answers and clickable sources
+- [x] Prompt-injection guard: article chunks wrapped as untrusted data
 
 ✅ **Done when:** "What happened in AI this week?" gets a correct, cited answer, and you have before/after numbers.
 
