@@ -2,9 +2,9 @@
 
 from functools import lru_cache
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal, Self
 
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
@@ -17,6 +17,11 @@ class Settings(BaseSettings):
 
     database_url: str = "postgresql+asyncpg://news:news@127.0.0.1:5433/news"
     cors_origins: str = "http://localhost:3000"
+
+    environment: Literal["development", "production"] = "development"
+    # Every endpoint except /health needs this as a bearer token. Optional in development.
+    api_token: SecretStr | None = None
+    news_time_zone: str = "Asia/Kathmandu"
 
     # LLM: tried in order, providers without a key are skipped.
     llm_providers: str = "nvidia,gemini,groq"
@@ -37,6 +42,41 @@ class Settings(BaseSettings):
     # model -> [input, output] USD per 1M tokens. Unlisted models are free tier, cost 0.
     llm_prices: dict[str, tuple[float, float]] = Field(default_factory=dict)
 
+    # Embeddings. Vectors of different models cannot be compared, so there is no fallback:
+    # after changing the provider or model, run python -m app.pipeline.reembed
+    embedding_provider: Literal["nvidia", "gemini", "local"] = "nvidia"
+    nvidia_embedding_model: str = "nvidia/nemotron-3.5-embed-1b"
+    gemini_embedding_model: str = "gemini-embedding-2"
+    local_embedding_model: str = "BAAI/bge-base-en-v1.5"
+    embedding_requests_per_minute: int = Field(default=30, gt=0)
+    # Gemini counts every text of a batch; its free tier allows 100 a minute.
+    gemini_embedding_texts_per_minute: int = Field(default=90, gt=0)
+    embedding_batch_size: int = Field(default=32, gt=0)
+
+    # Stories. Similarity scales differ per model; tune with evals.run_cluster_eval.
+    story_similarity: dict[str, float] = Field(
+        default_factory=lambda: {"nvidia": 0.8, "gemini": 0.89, "local": 0.8}
+    )
+    story_window_hours: int = 48
+    top_stories_hours: int = 48
+
+    # Telegram: alerts and the digest are skipped without both values.
+    telegram_bot_token: SecretStr | None = None
+    telegram_chat_id: str | None = None
+    alert_min_importance: int = Field(default=3, ge=1, le=5)
+    # How close a story must be to a watched topic before the LLM looks at it.
+    topic_similarity: dict[str, float] = Field(
+        default_factory=lambda: {"nvidia": 0.45, "gemini": 0.6, "local": 0.6}
+    )
+
+    # Chat
+    reranker: Literal["local", "none"] = "local"
+
+    # Retention, in days
+    chunk_days: int = Field(default=60, gt=7)
+    raw_text_days: int = Field(default=30, gt=7)
+    vector_days: int = Field(default=60, gt=7)
+
     # Fetching
     user_agent: str = "NewsAgent/0.1 (personal RSS reader)"
     fetch_timeout_seconds: float = 20
@@ -51,6 +91,20 @@ class Settings(BaseSettings):
     summary_max_attempts: int = 3
     resort_days: int = 7
     resort_batch_size: int = Field(default=10, gt=0)
+
+    @model_validator(mode="after")
+    def _require_token_in_production(self) -> Self:
+        if self.environment == "production" and self.api_token is None:
+            raise ValueError("API_TOKEN is required when ENVIRONMENT=production")
+        return self
+
+    @property
+    def topic_threshold(self) -> float:
+        return self.topic_similarity.get(self.embedding_provider, 0.6)
+
+    @property
+    def story_threshold(self) -> float:
+        return self.story_similarity.get(self.embedding_provider, 0.8)
 
     @property
     def provider_order(self) -> list[str]:

@@ -1,0 +1,306 @@
+[
+  {
+    "question": "Which microbe from the far north both hunts and photosynthesises?",
+    "expect": [
+      "https://www.sciencedaily.com/releases/2026/12/261216074049.htm"
+    ]
+  },
+  {
+    "question": "How is the lack of rain affecting Fiji?",
+    "expect": [
+      "https://www.bbc.co.uk/news/articles/cknv4v5pg1leo"
+    ]
+  },
+  {
+    "question": "What prehistoric animal was named after a punk singer?",
+    "expect": [
+      "https://www.sciencedaily.com/releases/2026/12/261210215153.htm"
+    ]
+  },
+  {
+    "question": "What did the Israeli prime minister say about the violent demonstrations?",
+    "expect": [
+      "https://www.bbc.co.uk/news/articles/cqp9d9l7lxr5o"
+    ]
+  },
+  {
+    "question": "Can ChatGPT see through my phone camera now?",
+    "expect": [
+      "https://techcrunch.com/2026/12/18/openai-adds-live-video-chat-to-chatgpt/"
+    ]
+  },
+  {
+    "question": "How did rap music influence politics in Nepal?",
+    "expect": [
+      "https://nepalitimes.com/hip-hop-becomes-political-in-nepal",
+      "https://nepalitimes.com/jamesy-wants-to-do-a-balen-in-pokhara"
+    ]
+  },
+  {
+    "question": "Why are apartment owners angry about service charges?",
+    "expect": [
+      "https://www.bbc.co.uk/news/articles/c3qj5nvq1dnxo"
+    ]
+  },
+  {
+    "question": "Which endangered species are threatened by smuggling in Asia?",
+    "expect": [
+      "https://nepalitimes.com/illegal-trade-puts-asian-birds-on-2026-red-list"
+    ]
+  },
+  {
+    "question": "Who wants Nepal's prime minister to be elected directly by voters?",
+    "expect": [
+      "https://english.onlinekhabar.com/harka-sampang-proposes-early-election-with-directly-elected-prime-minister.html"
+    ]
+  },
+  {
+    "question": "What target did Australia have to chase against New Zealand?",
+    "expect": [
+      "https://www.cricinfo.com/ci/content/story/1567753.html?ex_cid=OTC-RSS"
+    ]
+  },
+  {
+    "question": "Who scored centuries when India beat Sri Lanka?",
+    "expect": [
+      "https://www.cricinfo.com/ci/content/story/1567719.html?ex_cid=OTC-RSS",
+      "https://www.cricinfo.com/ci/content/story/1567766.html?ex_cid=OTC-RSS"
+    ]
+  },
+  {
+    "question": "Is there a lawsuit about a chatbot and a suicide?",
+    "expect": [
+      "https://techcrunch.com/2026/12/17/grok-offered-suicide-advice-to-a-man-who-gambled-away-his-savings-lawsuit-says/"
+    ]
+  },
+  {
+    "question": "How much revenue do analysts expect Anthropic to make by 2031?",
+    "expect": [
+      "https://techcrunch.com/2026/12/18/anthropic-wants-to-pace-ai-development-wall-street-is-betting-on-acceleration/"
+    ]
+  },
+  {
+    "question": "Why did the EU fine TikTok?",
+    "expect": [
+      "https://www.bbc.co.uk/news/articles/cqe8770kw60go"
+    ]
+  },
+  {
+    "question": "What happened to the former boss of Middlesex cricket?",
+    "expect": [
+      "https://www.cricinfo.com/ci/content/story/1567607.html?ex_cid=OTC-RSS"
+    ]
+  },
+  {
+    "question": "What was silphium used for?",
+    "expect": [
+      "https://www.sciencedaily.com/releases/2026/12/261213004709.htm"
+    ]
+  },
+  {
+    "question": "How did the Nepali peacekeepers die?",
+    "expect": [
+      "https://kathmandupost.com/national/2026/12/19/out-to-maintain-peace-4-nepali-soldiers-fell-victim-to-war",
+      "https://nepalitimes.com/nepali-peacekeepers-in-the-line-of-fire"
+    ]
+  },
+  {
+    "question": "Which shopping websites were hit by card skimming malware?",
+    "expect": [
+      "https://arstechnica.com/security/2026/12/credit-card-skimmer-attacks-on-e-commerce-sites-are-back-in-a-big-way/"
+    ]
+  },
+  {
+    "question": "Which two basketball stars are having a baby?",
+    "expect": [
+      "https://www.espn.com/wnba/story/_/id/50828013/aja-wilson-bam-adebayo-pregnant-engaged"
+    ]
+  },
+  {
+    "question": "Why are people protesting in France?",
+    "expect": [
+      "https://kathmandupost.com/world/2026/12/20/hundreds-arrested-as-anti-government-protests-spread-across-france"
+    ]
+  },
+  {
+    "question": "How good are AI assistants at phoning customer service?",
+    "expect": [
+      "https://www.bbc.co.uk/news/articles/cm0eve81dlxro"
+    ]
+  },
+  {
+    "question": "What will happen to the Gorakhkali tyre factory?",
+    "expect": [
+      "https://kathmandupost.com/money/2026/12/20/finance-ministry-moves-to-lease-gorakhkali-rubber-udyog-to-a-private-operator"
+    ]
+  },
+  {
+    "question": "How big is the new US weapons shipment to Israel?",
+    "expect": [
+      "https://www.bbc.co.uk/news/articles/cqy7r713k6m4o"
+    ]
+  },
+  {
+    "question": "What is Dr Govinda KC demanding?",
+    "expect": [
+      "https://english.onlinekhabar.com/govinda-kc-geta-hunger-strike.html"
+    ]
+  },
+  {
+    "question": "Are the dire wolves really dire wolves?",
+    "expect": [
+      "https://techcrunch.com/2026/12/18/what-colossal-didnt-say-about-its-dire-wolves/"
+    ]
+  },
+  {
+    "question": "What new material made by bacteria could replace plastic?",
+    "expect": [
+      "https://www.sciencedaily.com/releases/2026/12/261216061907.htm"
+    ]
+  },
+  {
+    "question": "How does the US want to stop smuggled GPUs from working in China?",
+    "expect": [
+      "https://techcrunch.com/2026/12/17/lutnick-says-he-will-require-tech-to-brick-chips-and-gpus-smuggled-into-china/"
+    ]
+  },
+  {
+    "question": "How many miners died in the explosion in India?",
+    "expect": [
+      "https://kathmandupost.com/world/2026/12/20/grief-and-anger-mount-as-death-toll-rises-to-50-in-india-mine-blast"
+    ]
+  },
+  {
+    "question": "Could tardigrades live on Mars?",
+    "expect": [
+      "https://www.sciencedaily.com/releases/2026/12/261215010450.htm"
+    ]
+  },
+  {
+    "question": "When will UN peacekeepers leave Lebanon?",
+    "expect": [
+      "https://kathmandupost.com/world/2026/12/19/un-security-council-backs-phased-unifil-exit-from-lebanon"
+    ]
+  },
+  {
+    "question": "What is Christmascene?",
+    "expect": [
+      "https://arstechnica.com/science/2026/12/celebrate-the-holidays-with-this-nanoscale-christmas-tree/"
+    ]
+  },
+  {
+    "question": "How did Miami win its playoff game against Texas Tech?",
+    "expect": [
+      "https://www.espn.com/college-football/story/_/id/50835070/mensah-miami-complete-comeback-stun-texas-tech-2ot"
+    ]
+  },
+  {
+    "question": "Who won the MLS Cup?",
+    "expect": [
+      "https://www.espn.com/soccer/story/_/id/50823420/relocation-vancouver-whitecaps-win-mls-cup"
+    ]
+  },
+  {
+    "question": "When can community school teachers in Nepal change schools?",
+    "expect": [
+      "https://kathmandupost.com/national/2026/12/20/under-new-rule-teachers-can-seek-transfer-after-serving-at-one-school-for-a-year"
+    ]
+  },
+  {
+    "question": "Which companies joined Trump's agreement on AI safety?",
+    "expect": [
+      "https://www.bbc.co.uk/news/articles/cq98xxl48wy6o"
+    ]
+  },
+  {
+    "question": "Why did Mitchell Marsh choose the Pakistani league over the IPL?",
+    "expect": [
+      "https://www.cricinfo.com/ci/content/story/1567596.html?ex_cid=OTC-RSS",
+      "https://www.cricinfo.com/ci/content/story/1567723.html?ex_cid=OTC-RSS"
+    ]
+  },
+  {
+    "question": "Who made many of Nepal's public statues?",
+    "expect": [
+      "https://kathmandupost.com/arts/2026/12/20/his-sculptures-are-everywhere-so-why-does-nepal-barely-know-the-artist"
+    ]
+  },
+  {
+    "question": "Is the Theranos founder trying to get out of prison?",
+    "expect": [
+      "https://www.bbc.co.uk/news/articles/cqx2ee6evd8eo"
+    ]
+  },
+  {
+    "question": "Was anyone inside the Tesla robotaxi that crashed in Texas?",
+    "expect": [
+      "https://techcrunch.com/2026/12/17/tesla-cybercab-crash-in-texas-comes-amid-robotaxi-expansion/"
+    ]
+  },
+  {
+    "question": "Who is the rapper running for mayor of Pokhara?",
+    "expect": [
+      "https://nepalitimes.com/jamesy-wants-to-do-a-balen-in-pokhara"
+    ]
+  },
+  {
+    "question": "What was the score between Buffalo and Chicago?",
+    "expect": [
+      "https://www.espn.com/nfl/story/_/id/50835505/buffalo-bills-hold-outlast-chicago-bears-get-12-2"
+    ]
+  },
+  {
+    "question": "How will English county cricket limit overspending?",
+    "expect": [
+      "https://www.cricinfo.com/ci/content/story/1567493.html?ex_cid=OTC-RSS"
+    ]
+  },
+  {
+    "question": "How fast was Ackerman's hundred for South Africa?",
+    "expect": [
+      "https://www.cricinfo.com/ci/content/story/1567733.html?ex_cid=OTC-RSS"
+    ]
+  },
+  {
+    "question": "Who was jailed for the deadly wildfires in Chile?",
+    "expect": [
+      "https://www.bbc.co.uk/news/articles/cw7v2vep53yvo"
+    ]
+  },
+  {
+    "question": "Do I need a national ID to open a bank account in Nepal?",
+    "expect": [
+      "https://kathmandupost.com/national/2026/12/18/supreme-court-rules-national-id-cannot-be-mandatory-for-banking-services-until-data-protection-law-is-enacted"
+    ]
+  },
+  {
+    "question": "How can a telescope block the light of a star?",
+    "expect": [
+      "https://www.sciencedaily.com/releases/2026/12/261212012812.htm"
+    ]
+  },
+  {
+    "question": "Why was the Dune premiere in Beijing called off?",
+    "expect": [
+      "https://www.bbc.co.uk/news/articles/c6y80857zv9no"
+    ]
+  },
+  {
+    "question": "How much more will gas cost on the Isle of Man?",
+    "expect": [
+      "https://www.bbc.co.uk/news/articles/cqe9k90ky08do"
+    ]
+  },
+  {
+    "question": "How long will Luigi Mangione be in prison?",
+    "expect": [
+      "https://www.bbc.co.uk/news/articles/ck1l00re22gyo"
+    ]
+  },
+  {
+    "question": "How does the new Nepal Football League work?",
+    "expect": [
+      "https://english.onlinekhabar.com/nepal-football-league-explained.html"
+    ]
+  }
+]

@@ -6,6 +6,7 @@ import httpx
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import Settings, get_settings
 from app.core.db import get_session
 from app.main import app
 from app.models import ArticleCategory
@@ -28,12 +29,15 @@ def resort() -> FakeResort:
 
 
 @pytest.fixture
-async def api(world: World, resort: FakeResort) -> AsyncIterator[httpx.AsyncClient]:
+async def api(
+    world: World, resort: FakeResort, settings: Settings
+) -> AsyncIterator[httpx.AsyncClient]:
     async def session() -> AsyncIterator[AsyncSession]:
         async with world.sessions() as db:
             yield db
 
     app.dependency_overrides[get_session] = session
+    app.dependency_overrides[get_settings] = lambda: settings
     app.dependency_overrides[get_resort_runner] = lambda: resort
     transport = httpx.ASGITransport(app=app)
     async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
