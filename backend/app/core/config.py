@@ -49,7 +49,7 @@ class Settings(BaseSettings):
     gemini_embedding_model: str = "gemini-embedding-2"
     local_embedding_model: str = "BAAI/bge-base-en-v1.5"
     embedding_requests_per_minute: int = Field(default=30, gt=0)
-    # Gemini counts every text of a batch; its free tier allows 100 a minute.
+    # Gemini counts every text of a batch; its free tier allows 100 a minute and 1,000 a day.
     gemini_embedding_texts_per_minute: int = Field(default=90, gt=0)
     embedding_batch_size: int = Field(default=32, gt=0)
 
@@ -66,7 +66,7 @@ class Settings(BaseSettings):
     alert_min_importance: int = Field(default=3, ge=1, le=5)
     # How close a story must be to a watched topic before the LLM looks at it.
     topic_similarity: dict[str, float] = Field(
-        default_factory=lambda: {"nvidia": 0.45, "gemini": 0.6, "local": 0.6}
+        default_factory=lambda: {"nvidia": 0.45, "gemini": 0.67, "local": 0.6}
     )
 
     # Chat

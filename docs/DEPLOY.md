@@ -36,18 +36,21 @@ Under **Settings → Secrets and variables → Actions**:
 | Kind | Name | Value |
 |---|---|---|
 | Secret | `DATABASE_URL` | session pooler URL |
-| Secret | `NVIDIA_API_KEY` | your key |
+| Secret | `NVIDIA_API_KEY` | for summaries and chat |
+| Secret | `GEMINI_API_KEY` | for embeddings, and a fallback for summaries and chat |
 | Secret | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | from step 3 |
 | Variable | `PIPELINE_ENABLED` | `true` |
 
-`GEMINI_API_KEY` and `GROQ_API_KEY` are optional fallbacks for summaries and chat.
+`GROQ_API_KEY` is an optional extra fallback.
+
+Gemini's free tier embeds 1,000 texts a day; an article needs about 5. When the limit is reached, the run reports a failure, the next runs continue after the reset, and chat searches by keywords only. To use another provider, change `EMBEDDING_PROVIDER` in both `pipeline.yml` and `render.yaml`, then run `python -m app.pipeline.reembed`.
 
 Start **Actions → Pipeline → Run workflow** once by hand. It then runs every 3 hours, and the digest goes out at 07:00 Nepal time. GitHub can start scheduled jobs late, and it switches them off in public repositories after 60 days without activity; it emails you first.
 
 ## 5. API: Render
 
 1. Choose **New → Blueprint** and select this repository. Render reads `render.yaml`.
-2. Enter `DATABASE_URL` and `NVIDIA_API_KEY` when asked.
+2. Enter `DATABASE_URL`, `NVIDIA_API_KEY` and `GEMINI_API_KEY` when asked.
 3. Copy the generated `API_TOKEN` from the service's **Environment** page.
 
 Check that the API is closed: `curl https://<name>.onrender.com/stories` must answer `401`.

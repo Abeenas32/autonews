@@ -18,7 +18,11 @@ services:
       # Reranking needs about 3 CPU seconds per question; this plan has 0.1 CPU.
       - key: RERANKER
         value: none
+      - key: EMBEDDING_PROVIDER # must match .github/workflows/pipeline.yml
+        value: gemini
       - key: DATABASE_URL
         sync: false
       - key: NVIDIA_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
         sync: false

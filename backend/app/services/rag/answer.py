@@ -151,7 +151,7 @@ async def answer(
             yield TextEvent(NOTHING_FOUND)
             return
         prompt = render(
-            "answer_v1",
+            "answer_v2",
             today=f"{today:%A}, {today.isoformat()}",
             sources=format_sources(sources),
             # The plan's query resolves words like "it" from earlier turns.
