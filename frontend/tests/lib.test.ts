@@ -4,7 +4,7 @@ import { contrast, textOn } from "@/lib/color";
 import { errorMessage } from "@/lib/errors";
 import { feedUrl, parseFeedParams } from "@/lib/feed-url";
 import { dayLabel, groupByDay, parseKeywords, timeAgo } from "@/lib/format";
-import { article } from "@/tests/fixtures";
+import { story } from "@/tests/fixtures";
 
 const NOW = new Date("2026-12-19T12:00:00Z");
 const KATHMANDU = "Asia/Kathmandu";
@@ -33,10 +33,10 @@ describe("days", () => {
 
   it("groups stories in order", () => {
     const stories = ["2026-12-19T10:00:00Z", "2026-12-19T01:00:00Z", "2026-12-18T10:00:00Z"].map(
-      (published_at, id) => article({ id, published_at }),
+      (last_updated, id) => story({ id, last_updated }),
     );
     const groups = groupByDay(stories, NOW, KATHMANDU);
-    expect(groups.map((g) => [g.label, g.articles.length])).toEqual([
+    expect(groups.map((g) => [g.label, g.stories.length])).toEqual([
       ["Today", 2],
       ["Yesterday", 1],
     ]);

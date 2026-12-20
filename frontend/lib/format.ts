@@ -1,4 +1,4 @@
-import type { Article } from "@/lib/types";
+import type { Story } from "@/lib/types";
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -31,17 +31,17 @@ export function dayLabel(date: Date, now: Date, timeZone: string): string {
 
 export interface DayGroup {
   label: string;
-  articles: Article[];
+  stories: Story[];
 }
 
-/** Groups articles, already sorted by date, under one label per day. */
-export function groupByDay(articles: Article[], now: Date, timeZone: string): DayGroup[] {
+/** Groups stories, already sorted by date, under one label per day. */
+export function groupByDay(stories: Story[], now: Date, timeZone: string): DayGroup[] {
   const groups: DayGroup[] = [];
-  for (const article of articles) {
-    const label = dayLabel(new Date(article.published_at), now, timeZone);
+  for (const story of stories) {
+    const label = dayLabel(new Date(story.last_updated), now, timeZone);
     const last = groups.at(-1);
-    if (last?.label === label) last.articles.push(article);
-    else groups.push({ label, articles: [article] });
+    if (last?.label === label) last.stories.push(story);
+    else groups.push({ label, stories: [story] });
   }
   return groups;
 }

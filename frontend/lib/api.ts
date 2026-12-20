@@ -1,14 +1,25 @@
 /**
  * Backend client. Server only: browsers never talk to the API directly, so it
- * needs no CORS and a future API token stays secret.
+ * needs no CORS and the API token stays secret. Every request checks the login.
  */
 import "server-only";
 
+import { requireUser } from "@/lib/auth";
 import { errorMessage } from "@/lib/errors";
-import type { ArticlePage, Category, CategoryInput, ResortStatus } from "@/lib/types";
+import type {
+  Category,
+  CategoryInput,
+  Rating,
+  ResortStatus,
+  Story,
+  StoryPage,
+  WatchEntry,
+  WatchKind,
+} from "@/lib/types";
 
-const API_URL = (process.env.API_URL ?? "http://127.0.0.1:8000").replace(/\/+$/, "");
-const TIMEOUT_MS = 15_000;
+export const API_URL = (process.env.API_URL ?? "http://127.0.0.1:8000").replace(/\/+$/, "");
+// A sleeping free-tier API needs about a minute to start.
+const TIMEOUT_MS = 80_000;
 
 export class ApiError extends Error {
   /** status 0 means the API could not be reached. */
@@ -20,14 +31,23 @@ export class ApiError extends Error {
   }
 }
 
+export function apiHeaders(hasBody: boolean): Record<string, string> {
+  const token = process.env.API_TOKEN;
+  return {
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...(hasBody ? { "Content-Type": "application/json" } : {}),
+  };
+}
+
 async function request(path: string, method = "GET", body?: unknown): Promise<Response> {
+  await requireUser();
   let response: Response;
   try {
     response = await fetch(`${API_URL}${path}`, {
       method,
       cache: "no-store",
       signal: AbortSignal.timeout(TIMEOUT_MS),
-      headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+      headers: apiHeaders(body !== undefined),
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
@@ -44,19 +64,32 @@ async function getJson<T>(path: string): Promise<T> {
   return (await (await request(path)).json()) as T;
 }
 
-export interface ArticleQuery {
+export interface StoryQuery {
   category?: string;
   q?: string;
+  /** Decides where a day starts; the API sorts by day first. */
+  timeZone: string;
   limit: number;
   offset: number;
 }
 
-export function getArticles({ category, q, limit, offset }: ArticleQuery): Promise<ArticlePage> {
-  const params = new URLSearchParams({ limit: String(limit), offset: String(offset) });
+export function getStories(query: StoryQuery): Promise<StoryPage> {
+  const { category, q, timeZone, limit, offset } = query;
+  const params = new URLSearchParams({
+    tz: timeZone,
+    limit: String(limit),
+    offset: String(offset),
+  });
   if (category) params.set("category", category);
   if (q) params.set("q", q);
-  return getJson(`/articles?${params}`);
+  return getJson(`/stories?${params}`);
 }
+
+export const getTopStories = (): Promise<Story[]> => getJson("/stories/top");
+export const rateStory = (id: number, rating: Rating | null) =>
+  rating === null
+    ? request(`/stories/${id}/feedback`, "DELETE")
+    : request(`/stories/${id}/feedback`, "PUT", { rating });
 
 export const getCategories = (): Promise<Category[]> => getJson("/categories");
 export const getResortStatus = (): Promise<ResortStatus> => getJson("/categories/resort");
@@ -67,3 +100,8 @@ export const updateCategory = (id: number, input: CategoryInput) =>
 export const deleteCategory = (id: number) => request(`/categories/${id}`, "DELETE");
 export const reorderCategories = (ids: number[]) => request("/categories/order", "PUT", { ids });
 export const startResort = () => request("/categories/resort", "POST");
+
+export const getWatchlist = (): Promise<WatchEntry[]> => getJson("/watchlist");
+export const addWatchEntry = (term: string, kind: WatchKind) =>
+  request("/watchlist", "POST", { term, kind });
+export const deleteWatchEntry = (id: number) => request(`/watchlist/${id}`, "DELETE");

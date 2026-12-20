@@ -6,8 +6,8 @@ import { CategoryTabs } from "@/components/category-tabs";
 import { ApiDownNotice, Command, Notice } from "@/components/notice";
 import { ResortNotice } from "@/components/resort-notice";
 import { SiteHeader } from "@/components/site-header";
-import { Story } from "@/components/story";
-import { ApiError, getArticles, getCategories, getResortStatus } from "@/lib/api";
+import { StoryCard } from "@/components/story";
+import { ApiError, getCategories, getResortStatus, getStories, getTopStories } from "@/lib/api";
 import { sheetColor } from "@/lib/color";
 import { feedUrl, parseFeedParams } from "@/lib/feed-url";
 import { groupByDay } from "@/lib/format";
@@ -17,14 +17,24 @@ const TIME_ZONE = process.env.NEWS_TIME_ZONE ?? "Asia/Kathmandu";
 
 type Props = PageProps<"/">;
 
+/** The personal section belongs on the front page only, not in a tab or a search. */
+const isFrontPage = (category?: string, q?: string, page = 1) => !category && !q && page === 1;
+
 async function load(category: string | undefined, q: string | undefined, page: number) {
   try {
-    const [categories, status, articles] = await Promise.all([
+    const [categories, status, stories, top] = await Promise.all([
       getCategories(),
       getResortStatus(),
-      getArticles({ category, q, limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE }),
+      getStories({
+        category,
+        q,
+        timeZone: TIME_ZONE,
+        limit: PAGE_SIZE,
+        offset: (page - 1) * PAGE_SIZE,
+      }),
+      isFrontPage(category, q, page) ? getTopStories() : [],
     ]);
-    return { categories, status, articles, now: new Date() };
+    return { categories, status, stories, top, now: new Date() };
   } catch (error) {
     if (error instanceof ApiError) return error;
     throw error;
@@ -55,12 +65,13 @@ export default async function FeedPage({ searchParams }: Props) {
     );
   }
 
-  const { status, articles, now } = data;
+  const { status, stories, top, now } = data;
   const categories = data.categories.filter(({ enabled }) => enabled);
   const name = data.categories.find(({ slug }) => slug === category)?.name;
-  const groups = groupByDay(articles.items, now, TIME_ZONE);
-  const hasLead = !category && !q && page === 1;
-  const hasOlder = page * PAGE_SIZE < articles.total;
+  const shownOnTop = new Set(top.map(({ id }) => id));
+  const rest = stories.items.filter(({ id }) => !shownOnTop.has(id));
+  const groups = groupByDay(rest, now, TIME_ZONE);
+  const hasOlder = page * PAGE_SIZE < stories.total;
 
   return (
     <>
@@ -79,9 +90,6 @@ export default async function FeedPage({ searchParams }: Props) {
           />
           <button className="button">Search</button>
         </form>
-        <Link href="/categories" className="ml-auto font-medium underline underline-offset-4">
-          Edit categories
-        </Link>
       </SiteHeader>
 
       <ResortNotice status={status} />
@@ -95,7 +103,7 @@ export default async function FeedPage({ searchParams }: Props) {
         {q && (
           <p className="flex flex-wrap gap-x-4 pt-4">
             <span>
-              {articles.total} {articles.total === 1 ? "story" : "stories"} matching “{q}”
+              {stories.total} {stories.total === 1 ? "story" : "stories"} matching “{q}”
               {name && ` in ${name}`}
             </span>
             <Link href={feedUrl({ category })} className="underline underline-offset-4">
@@ -104,26 +112,33 @@ export default async function FeedPage({ searchParams }: Props) {
           </p>
         )}
 
-        {groups.map(({ label, articles: stories }, groupIndex) => (
+        {top.length > 0 && (
+          <section aria-labelledby="top" className="border-b-2 border-ink pt-4 pb-1">
+            <h2 id="top" className="font-medium text-muted">
+              Top {top.length} for you
+            </h2>
+            <div className="divide-y divide-line">
+              {top.map((story, index) => (
+                <StoryCard key={story.id} story={story} now={now} lead={index === 0} />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {groups.map(({ label, stories }, groupIndex) => (
           <section key={label} aria-labelledby={`day-${groupIndex}`} className="pt-4">
             <h2 id={`day-${groupIndex}`} className="font-medium text-muted">
               {label}
             </h2>
             <div className="divide-y divide-line">
-              {stories.map((article, index) => (
-                <Story
-                  key={article.id}
-                  article={article}
-                  now={now}
-                  activeCategory={category}
-                  lead={hasLead && groupIndex === 0 && index === 0}
-                />
+              {stories.map((story) => (
+                <StoryCard key={story.id} story={story} now={now} activeCategory={category} />
               ))}
             </div>
           </section>
         ))}
 
-        {articles.items.length === 0 && !q && (
+        {stories.items.length === 0 && !q && (
           <EmptyFeed name={name} page={page} category={category} />
         )}
 

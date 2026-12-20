@@ -1,17 +1,28 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
-import { removeCategory, reorderCategories, saveCategory } from "@/app/actions";
+import {
+  addWatchEntry,
+  rateStory,
+  removeCategory,
+  removeWatchEntry,
+  reorderCategories,
+  saveCategory,
+} from "@/app/actions";
 import { CategoryManager } from "@/components/category-manager";
 import { CategoryTabs } from "@/components/category-tabs";
-import { Story } from "@/components/story";
-import { article, category } from "@/tests/fixtures";
+import { StoryCard } from "@/components/story";
+import { WatchlistManager } from "@/components/watchlist-manager";
+import { category, story } from "@/tests/fixtures";
 
 vi.mock("@/app/actions", () => ({
   saveCategory: vi.fn(),
   removeCategory: vi.fn(),
   reorderCategories: vi.fn(),
   resortStories: vi.fn(),
+  rateStory: vi.fn(),
+  addWatchEntry: vi.fn(),
+  removeWatchEntry: vi.fn(),
 }));
 
 const TECH = category();
@@ -20,7 +31,14 @@ const OTHER = category({ id: 3, name: "Other", slug: "other", is_fallback: true 
 const IDLE = { running: false, last_updated: null, last_failed: null };
 
 beforeEach(() => {
-  for (const action of [saveCategory, removeCategory, reorderCategories]) {
+  for (const action of [
+    saveCategory,
+    removeCategory,
+    reorderCategories,
+    rateStory,
+    addWatchEntry,
+    removeWatchEntry,
+  ]) {
     vi.mocked(action).mockReset().mockResolvedValue({ ok: true });
   }
 });
@@ -36,8 +54,8 @@ it("shows tabs in the given order and marks the open one", () => {
 
 it("shows a story without repeating the open category", () => {
   render(
-    <Story
-      article={article({ categories: [TECH, SPORTS] })}
+    <StoryCard
+      story={story({ categories: [TECH, SPORTS] })}
       now={new Date("2026-12-19T12:00:00Z")}
       activeCategory="tech"
     />,
@@ -48,6 +66,25 @@ it("shows a story without repeating the open category", () => {
   expect(screen.getByText("2 h ago")).toBeTruthy();
   expect(screen.queryByText("Tech")).toBeNull();
   expect(screen.getByText("Sports")).toBeTruthy();
+});
+
+it("lists every source of a merged story", () => {
+  const [first] = story().articles;
+  const articles = [first!, { ...first!, id: 2, source: "Second", headline: "Their version" }];
+  render(<StoryCard story={story({ coverage_count: 2, articles })} now={new Date()} />);
+  expect(screen.getByText("Covered by 2 sources")).toBeTruthy();
+  expect(screen.getByRole("link", { name: "Their version", hidden: true })).toBeTruthy();
+});
+
+it("rates a story and takes the rating back", async () => {
+  const { rerender } = render(<StoryCard story={story()} now={new Date()} />);
+  fireEvent.click(screen.getByRole("button", { name: /More like this/ }));
+  await waitFor(() => expect(rateStory).toHaveBeenLastCalledWith(1, 1));
+  rerender(<StoryCard story={story({ rating: 1 })} now={new Date()} />);
+  const liked = screen.getByRole("button", { name: /More like this/ });
+  expect(liked.getAttribute("aria-pressed")).toBe("true");
+  fireEvent.click(liked);
+  await waitFor(() => expect(rateStory).toHaveBeenLastCalledWith(1, null));
 });
 
 const manager = () =>
@@ -93,4 +130,15 @@ it("moves a category", async () => {
   ).toBe(true);
   fireEvent.click(screen.getByRole("button", { name: "Move Tech down" }));
   await waitFor(() => expect(reorderCategories).toHaveBeenCalledWith([2, 1, 3]));
+});
+
+it("adds and removes watchlist entries", async () => {
+  const entry = { id: 7, term: "Nepal", kind: "team", created_at: "2026-12-19T10:00:00Z" } as const;
+  render(<WatchlistManager entries={[entry]} />);
+  fireEvent.change(screen.getByLabelText("What to watch"), { target: { value: "OpenAI" } });
+  fireEvent.change(screen.getByLabelText("Type"), { target: { value: "company" } });
+  fireEvent.click(screen.getByRole("button", { name: "Watch" }));
+  await waitFor(() => expect(addWatchEntry).toHaveBeenCalledWith("OpenAI", "company"));
+  fireEvent.click(screen.getByRole("button", { name: "Stop watching Nepal" }));
+  await waitFor(() => expect(removeWatchEntry).toHaveBeenCalledWith(7));
 });

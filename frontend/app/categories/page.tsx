@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import { CategoryManager } from "@/components/category-manager";
 import { ApiDownNotice } from "@/components/notice";
@@ -24,11 +23,7 @@ export default async function CategoriesPage() {
   const data = await load();
   return (
     <>
-      <SiteHeader>
-        <Link href="/" className="ml-auto font-medium underline underline-offset-4">
-          Back to the news
-        </Link>
-      </SiteHeader>
+      <SiteHeader current="/categories" />
       {data instanceof ApiError ? (
         <main className="rounded-lg bg-sheet px-4 sm:px-8">
           <ApiDownNotice message={data.message} />

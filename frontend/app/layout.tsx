@@ -16,6 +16,9 @@ export const metadata: Metadata = {
   description: "Your news, summarized and sorted into your own categories.",
 };
 
+/** Seconds a page may take on Vercel; longer than the API timeout in lib/api.ts. */
+export const maxDuration = 90;
+
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={anek.variable}>

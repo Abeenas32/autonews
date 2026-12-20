@@ -1,20 +1,21 @@
 import Link from "next/link";
 
+import { RatingButtons } from "@/components/rating-buttons";
 import { DEFAULT_COLOR } from "@/lib/color";
 import { feedUrl } from "@/lib/feed-url";
 import { timeAgo } from "@/lib/format";
-import type { Article } from "@/lib/types";
+import type { Story } from "@/lib/types";
 
 interface Props {
-  article: Article;
+  story: Story;
   now: Date;
   /** The open category, which needs no label on its own page. */
   activeCategory?: string;
   lead?: boolean;
 }
 
-export function Story({ article, now, activeCategory, lead = false }: Props) {
-  const categories = article.categories.filter(({ slug }) => slug !== activeCategory);
+export function StoryCard({ story, now, activeCategory, lead = false }: Props) {
+  const categories = story.categories.filter(({ slug }) => slug !== activeCategory);
   return (
     <article className="py-5">
       <h3
@@ -25,18 +26,20 @@ export function Story({ article, now, activeCategory, lead = false }: Props) {
         }
       >
         <a
-          href={article.url}
+          href={story.url}
           target="_blank"
           rel="noopener noreferrer"
           className="decoration-2 underline-offset-4 hover:underline"
         >
-          {article.headline}
+          {story.headline}
         </a>
       </h3>
-      <p className={`mt-1.5 max-w-[68ch] ${lead ? "text-lg" : ""}`}>{article.intro}</p>
+      <p className={`mt-1.5 max-w-[68ch] ${lead ? "text-lg" : ""}`}>{story.intro}</p>
       <footer className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.9375rem] text-muted">
-        <span className="font-medium">{article.source.name}</span>
-        <time dateTime={article.published_at}>{timeAgo(article.published_at, now)}</time>
+        {story.coverage_count === 1 && (
+          <span className="font-medium">{story.articles[0]?.source}</span>
+        )}
+        <time dateTime={story.last_updated}>{timeAgo(story.last_updated, now)}</time>
         {categories.map(({ id, slug, name, color }) => (
           <Link
             key={id}
@@ -51,7 +54,32 @@ export function Story({ article, now, activeCategory, lead = false }: Props) {
             {name}
           </Link>
         ))}
+        <RatingButtons storyId={story.id} headline={story.headline} rating={story.rating} />
       </footer>
+      {story.coverage_count > 1 && (
+        <details className="mt-2 text-[0.9375rem]">
+          <summary className="w-fit cursor-pointer font-medium">
+            Covered by {story.coverage_count} sources
+          </summary>
+          <ul className="mt-2 space-y-2 border-l-2 border-line pl-4">
+            {story.articles.map(({ id, url, headline, source, published_at }) => (
+              <li key={id}>
+                <a
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline-offset-4 hover:underline"
+                >
+                  {headline}
+                </a>
+                <p className="text-muted">
+                  {source}, {timeAgo(published_at, now)}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
     </article>
   );
 }

@@ -16,20 +16,42 @@ export interface Category extends CategoryBrief {
   is_fallback: boolean;
 }
 
-export interface Article {
+export type Rating = 1 | -1;
+
+export interface StoryArticle {
   id: number;
   url: string;
   headline: string;
-  intro: string;
-  tags: string[];
+  source: string;
   published_at: string;
-  source: { id: number; name: string };
-  categories: CategoryBrief[];
 }
 
-export interface ArticlePage {
-  items: Article[];
+/** One event, with every article about it. */
+export interface Story {
+  id: number;
+  headline: string;
+  intro: string;
+  url: string;
+  first_seen: string;
+  last_updated: string;
+  coverage_count: number;
+  rating: Rating | null;
+  categories: CategoryBrief[];
+  articles: StoryArticle[];
+}
+
+export interface StoryPage {
+  items: Story[];
   total: number;
+}
+
+export type WatchKind = "person" | "team" | "company" | "topic";
+
+export interface WatchEntry {
+  id: number;
+  term: string;
+  kind: WatchKind;
+  created_at: string;
 }
 
 export interface ResortStatus {
@@ -47,3 +69,11 @@ export interface CategoryInput {
 }
 
 export type ActionResult = { ok: true } | { ok: false; error: string };
+
+/** An article behind an answer. Its position in the list is its citation number. */
+export interface ChatSource {
+  title: string;
+  url: string;
+  source: string;
+  published_at: string;
+}
