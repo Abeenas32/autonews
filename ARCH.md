@@ -19,6 +19,7 @@ flowchart LR
         S[Summarize + categorize<br/>LLM]
         E[Embed<br/>embeddings]
         C[Cluster into stories]
+        T[Link into timelines]
         R[Alerts + search index]
     end
 
@@ -31,12 +32,12 @@ flowchart LR
         MCP[MCP server]
     end
 
-    Sources --> F --> X --> S --> E --> C --> R
-    S & E & C & R --> DB
+    Sources --> F --> X --> S --> E --> C --> T --> R
+    S & E & C & T & R --> DB
     DB <--> API
     API <--> WEB
     R --> TG
-    DB <--> MCP
+    API <--> MCP
     MCP <--> AI[Claude / AI assistants]
 ```
 
@@ -57,10 +58,11 @@ Two halves:
 | **Ranker** | Scores stories by interest, recency, coverage and source weight, in SQL while reading. |
 | **Alerts + Digest** | Watchlist matching, LLM importance check, Telegram messages. |
 | **RAG service** | Question planning, hybrid retrieval (vector + full-text), RRF fusion, optional cross-encoder rerank, cited answer. |
-| **Timeline builder** | Links stories across days into threads; LLM writes timeline entries. |
+| **Timeline builder** | Links stories across days into threads (story similarity + shared tags); LLM writes one sentence per chapter. |
 | **API (FastAPI)** | REST endpoints for frontend and MCP server. |
-| **Frontend (Next.js)** | Feed, category tabs, category manager, story page, chat, watchlist. Pages are rendered on the server and changes use server actions, so browsers never call the API and an API token stays secret. |
-| **MCP server** | Exposes read-only news tools to AI assistants. |
+| **Frontend (Next.js)** | Feed, category tabs, category manager, story page with timeline, chat, watchlist. A monochrome design system (tokens and utilities in `app/globals.css`) with CSS-only motion. Pages are rendered on the server and changes use server actions, so browsers never call the API and an API token stays secret. |
+| **MCP server** | Exposes read-only news tools to AI assistants, over the API. |
+| **Agent pipeline** | The same run as a LangGraph graph, with a fact check of every summary; runs next to the linear pipeline for comparison. |
 
 ## 3. Data model
 
@@ -81,11 +83,11 @@ erDiagram
 |---|---|
 | `sources` | id, name, type (rss/reddit/hn/youtube), url, weight, default_category_id, enabled |
 | `categories` | id, name, slug, description, keywords[], icon, color, sort_order, enabled, is_fallback (the one "Other" category) |
-| `articles` | id, source_id, url, url_hash (unique), title, raw_text, content_hash, headline, intro, tags[], published_at, fetched_at, summarized_hash, summary_attempts, last_error, story_id, embedding halfvec(768), embedding_model |
+| `articles` | id, source_id, url, url_hash (unique), title, raw_text, content_hash, headline, intro, tags[], published_at, fetched_at, summarized_hash, summary_attempts, last_error, story_id, embedding halfvec(768), embedding_model, check_status (ok/flagged, agent pipeline only), check_note |
 | `article_categories` | article_id, category_id, confidence |
-| `stories` | id, title, summary, first_seen, last_updated, coverage_count (distinct sources), summarized_coverage, centroid halfvec; thread_id from Phase 5 |
+| `stories` | id, title, summary, first_seen, last_updated, coverage_count (distinct sources), summarized_coverage, centroid halfvec, thread_id |
 | `article_chunks` | id, article_id, chunk_index, text, embedding halfvec, tsv (generated) |
-| `story_threads` | id, title, timeline jsonb |
+| `story_threads` | id, title, timeline jsonb (one `{story_id, text}` per chapter; dates come from the stories), timeline_story_count, updated_at |
 | `feedback` | story_id (key: one rating per story), rating (+1/−1), created_at |
 | `watchlist` | id, term, kind (person/team/company/topic), embedding halfvec (topics only), created_at |
 | `alerts` | watchlist_id + story_id (key), importance, reason, notify, sent_at |
@@ -105,9 +107,10 @@ Indexes: HNSW on chunk vectors, GIN on `tsv`, unique on `url_hash`. Story vector
 4. LLM: summarize + categorize → validate JSON → save; unknown category → `Other`.
 5. Embed `headline + intro` → `articles.embedding`.
 6. Cluster, oldest article first: nearest story within 48 h with similarity ≥ threshold → attach; else create a new story. An article from a source the story already has must be closer. Rewrite the merged summary when a new source joins.
-7. Check the watchlist → alerts.
-8. Chunk + embed + `tsvector` for RAG.
-9. Remove article texts after 30 days, chunks and article vectors after 60. Article rows stay, so nothing is fetched twice.
+7. Link stories into threads and rewrite timelines that gained a chapter (4.6).
+8. Check the watchlist → alerts.
+9. Chunk + embed + `tsvector` for RAG.
+10. Remove article texts after 30 days, chunks and article vectors after 60. Article rows stay, so nothing is fetched twice.
 
 Each step finds its own unfinished work. After a failure the later steps still run, and the job ends with an error.
 
@@ -152,16 +155,25 @@ Broad questions ("what happened in AI this week?") name nothing to search for, s
 - After each run: watchlist terms are matched as whole words in headlines, summaries and tags; topics also match by embedding similarity. The LLM drops false matches and rates importance (1–5). Send if ≥ 3 (topics: 4) and nothing was sent for that story yet. Every verdict is saved, so no pair is judged twice.
 - Daily 07:00 Asia/Kathmandu (01:15 UTC): top 10 ranked stories grouped by category → Telegram. The `digests` table prevents a second one on the same day.
 
-### 4.6 Multi-agent pipeline (Phase 5)
-LangGraph graph replacing the linear pipeline:
-`Collector → Summarizer → Checker → Categorizer → Clusterer → Ranker`
-- **Checker** verifies each summary claim against the source text; failed items go back to the Summarizer once, then are flagged.
-- Each node logs inputs/outputs and cost; graph state is persisted so failed runs can resume.
+### 4.6 Timelines
+- Clustering asks "same event within 48 hours?". Threads ask "next chapter of the same saga within 14 days?". Each story without a thread looks back at its 3 nearest earlier stories by centroid similarity and joins one when `same_thread(similarity, shared_tags, threshold)` says so. The threshold is lower than for clustering, so tags shared by the stories' articles (people, teams, companies) back it up.
+- A thread whose story count grew gets a new timeline: one LLM call writes a title and one sentence per chapter. Unknown or repeated story ids in the answer are dropped. Dates come from the stories, never from the model.
+- The API returns every story of the thread, oldest first. A chapter the timeline was not yet written for shows its summary.
 
-### 4.7 MCP server (Phase 5)
-Read-only tools over the API:
+### 4.7 Multi-agent pipeline
+`python -m app.pipeline.run_agents` runs the pipeline as a LangGraph graph, next to the linear `run_pipeline` that cron uses:
+`Collector → Summarizer → Clusterer → Ranker → Maintenance`, where the Summarizer runs a second graph per article:
+`prepare → summarize → check → categorize`.
+- **Checker** compares the summary with the article text (one LLM call). Unsupported claims go back to the summarizer once, named in the prompt as quotes, not instructions; if the rewrite still fails, or is invalid, the article is saved and flagged (`check_status`). A check that cannot run saves the summary unchecked.
+- **Categorizer** adds no LLM call: the summary call already returns categories.
+- **Ranker** handles alerts. Ranking itself stays in SQL while reading (4.3).
+- Each node logs its time, LLM calls and tokens. There is no checkpointer: every step finds its own unfinished work in the database, so a failed run resumes by running again. A Postgres checkpointer would add psycopg next to asyncpg for nothing.
+- Measured on the summary cases, the checker doubles calls and time; see README.
+
+### 4.8 MCP server
+Read-only tools over the API, so the MCP server needs no database access:
 `list_categories`, `get_top_news(category, limit)`, `search_news(query, days)`, `ask_news(question)`, `get_story_timeline(story_id)`.
-Runs locally over stdio for Claude Desktop; optional remote HTTP with a bearer token.
+Built on the official `mcp` SDK (2.x, `MCPServer`). Runs locally over stdio for Claude Desktop, with `MCP_API_URL` and `API_TOKEN`. Tool results are compact text (headline, intro, link, age), so they cost the assistant little context. Errors become short messages without secrets.
 
 ## 5. Deployment (zero cost)
 
@@ -195,3 +207,7 @@ Runs locally over stdio for Claude Desktop; optional remote HTTP with a bearer t
 | Score computed while reading | No stale recency, no profile table, and ratings work at once; fast enough for thousands of stories. |
 | Reranker as ONNX | PyTorch does not fit into 512 MB; ONNX peaks at about 280 MB with the whole API. |
 | Hybrid search + reranker | Names and exact terms (players, products) need keyword search; semantics need vectors. |
+| Threads by similarity + tags | One saga's chapters are less alike than reports of one event; shared names separate "same saga" from "same topic". |
+| Agent pipeline next to the linear one | The fact check doubles LLM calls; it has to prove itself in evals before it replaces the cheaper path. |
+| MCP over the API, not the database | One place for auth and queries; the MCP client needs no database credentials. |
+| Monochrome UI, CSS-only motion | The user's category colors stay the only hues; no animation library keeps pages as server components. |

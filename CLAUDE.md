@@ -17,20 +17,19 @@ See `ARCH.md` for architecture and `TASKS.md` for the roadmap and current progre
 | Layer | Choice |
 |---|---|
 | Backend API + pipeline | Python 3.11+, FastAPI, Pydantic v2 |
-| Frontend | Next.js (App Router) + TypeScript + Tailwind |
+| Frontend | Next.js (App Router) + TypeScript + Tailwind; monochrome design system in `app/globals.css`, Lucide icons, CSS motion plus a few React Bits components (`motion`) in `components/effects/` |
 | Database | Supabase Postgres + pgvector + Postgres full-text search |
 | LLM | NVIDIA (primary), then Gemini, then Groq, via a provider interface; providers without a key are skipped |
 | Embeddings | Provider interface: NVIDIA (default), Gemini or local (`fastembed`). No automatic fallback: vectors of different models cannot be compared |
 | Reranker | Cross-encoder (`ms-marco-MiniLM-L-6-v2`, as ONNX through `fastembed`), optional |
-| Agents | LangGraph (Phase 5) |
+| Agents | LangGraph, optional extra `[agents]`; runs next to the linear pipeline |
+| MCP | Official `mcp` SDK 2.x (`MCPServer`), optional extra `[mcp]`, stdio |
 | Scheduling | GitHub Actions cron |
 | Login | Supabase Auth (dashboard), bearer token (API) |
 | Notifications | Telegram Bot API |
 | Hosting | Vercel (frontend), Render/Railway free tier (API), Supabase free tier (DB) |
 
 ## Repository layout
-
-Entries marked `(P5)` do not exist yet; create them in that phase.
 
 ```
 docker-compose.yml  # local Postgres + pgvector
@@ -55,22 +54,25 @@ backend/
       rank.py       # score, as a SQL expression
       stories.py    # story queries for feed, digest and chat
       alerts.py, digest.py, telegram.py
+      check.py      # fact check of a summary against its article (agent pipeline)
       retention.py  # removes old texts and vectors
       rag/          # chunk, search, rerank, plan, answer
-      timeline.py   # (P5)
-    pipeline/       # run_pipeline.py, run_digest.py, reembed.py; agents/ (P5, LangGraph)
+      timeline.py   # threads across days, timeline text
+    pipeline/       # run_pipeline.py, run_agents.py, run_digest.py, reembed.py; agents/ (LangGraph graphs)
     utils/          # small helpers without business logic: rate_limit, slugs
-    mcp/            # (P5) MCP server
+    mcp/            # MCP server: client.py (the API), server.py (tools)
   migrations/       # Alembic
   scripts/          # development helpers
   tests/            # mirrors app/: api/, core/, pipeline/, services/, utils/
   evals/            # evaluation sets and scripts that call real models
 frontend/
   proxy.ts          # session refresh, redirect to /login
-  app/              # pages: feed (/), /chat, /watchlist, /categories, /login; story/[id] later
+  app/              # pages: feed (/), /story/[id], /chat, /watchlist, /categories, /login; globals.css holds the design tokens
     api/chat/       # passes the answer stream on
     actions.ts      # server actions: every change goes through here
-  components/
+  components/       # page.tsx (shell), page-title, notice, skeleton, story, timeline, feed-hero, ...
+    hero/           # the front page's animated parts (live pipeline preview, stats, steps)
+    effects/        # React Bits components (BlurText, CountUp, SpotlightCard, DecryptedText, Magnet)
   lib/              # API client and auth (server only), types, formatting
   tests/            # Vitest
 .github/workflows/  # ci.yml; pipeline.yml, digest.yml (cron)
@@ -87,16 +89,20 @@ docker compose up -d --wait
 # Backend
 cd backend
 python -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev,local]"           # local: reranker and EMBEDDING_PROVIDER=local
+pip install -e ".[dev,local,mcp,agents]" # local: reranker, EMBEDDING_PROVIDER=local
 alembic upgrade head                   # create / update tables
 python -m app.seed                     # default categories and sources
 uvicorn app.main:app --reload          # run API on :8000
-python -m app.pipeline.run_pipeline    # fetch → summarize → embed → cluster → alerts → chunk → prune
+python -m app.pipeline.run_pipeline    # fetch → summarize → embed → cluster → threads → alerts → chunk → prune
+python -m app.pipeline.run_agents      # the same as a LangGraph graph, with a fact check (≈2× LLM calls)
+python -m app.mcp.server               # MCP server over stdio (needs the API running)
 python -m app.pipeline.run_digest      # send today's Telegram digest
 python -m app.pipeline.reembed         # after changing the embedding model
 pytest                                 # tests (need the local database)
 python -m evals.run_summary_eval       # prompt evals, real LLM calls
 python -m evals.run_cluster_eval       # duplicate threshold
+python -m evals.run_thread_eval        # timeline threshold
+python -m evals.run_agent_eval         # linear vs agents: quality, calls, time
 python -m evals.run_rag_eval           # search quality (--export first)
 ruff check . && ruff format .          # lint + format
 mypy app                               # type check
@@ -125,6 +131,7 @@ TELEGRAM_CHAT_ID=
 API_TOKEN=                       # required when ENVIRONMENT=production
 ENVIRONMENT=development          # development | production
 RERANKER=local                   # local | none
+MCP_API_URL=http://127.0.0.1:8000 # the API the MCP server reads
 
 # frontend/.env.local (template: frontend/.env.example)
 API_URL=http://127.0.0.1:8000    # server only, never sent to the browser
@@ -139,6 +146,7 @@ ALLOWED_EMAIL=
 
 - **Python:** type hints everywhere, Pydantic models at every boundary, `async` for I/O, `ruff` + `mypy` clean.
 - **TypeScript:** strict mode, no `any`, shared API types in `frontend/lib/types.ts`. Only server code calls the API (`lib/api.ts`); client components use server actions.
+- **UI:** use the tokens and utilities in `app/globals.css` (`button`, `field`, `icon-button`, `eyebrow`, `link`, `skeleton`, `stagger`) instead of one-off styles. Black, white and greys only; category colors appear as small dots. Motion is CSS (transform and opacity) by default; richer effects come from React Bits, added with `npx shadcn@latest add @react-bits/<Name>-TS-TW` into `components/effects/` (vendored: keep close to upstream, own lint override). All motion stops under `prefers-reduced-motion`. Every control keeps a visible focus ring and a 44 px touch target.
 - **LLM calls:** always go through `services/llm/` providers. Never call a vendor SDK directly from business logic. Every call asks for **structured JSON output** validated by a Pydantic schema, and retries/falls back on failure. The one exception is the chat answer, which streams plain text through `LLMRouter.stream()`.
 - **Prompts** live in `services/llm/prompts/` as versioned files, not inline strings.
 - **Categories are data, not code.** Never hardcode the category list; always load it from the `categories` table and pass names + descriptions to the classifier.

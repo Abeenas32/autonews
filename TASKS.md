@@ -2,7 +2,7 @@
 
 Roadmap for features 1–12. Tick items as they are done. Each phase ends with something working.
 
-**Current phase:** Phases 2–4 are built. Open items need accounts or keys: see [docs/DEPLOY.md](docs/DEPLOY.md).
+**Current phase:** All phases are built. Open items need accounts, keys or a recording: see [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ---
 
@@ -66,7 +66,7 @@ Features: duplicate merging (#3), ranking for you (#4)
 - [x] Interest profile from rated stories (centroid, computed while reading)
 - [x] Ranking score = interest match + recency + coverage count + source weight
 - [x] "Top 5 for you" section
-- [ ] Tune threshold with a small labelled set of duplicate / non-duplicate pairs (local model: 0.80; Gemini: 0.89; NVIDIA: run `python -m evals.run_cluster_eval` with a key)
+- [ ] Tune threshold with a small labelled set of duplicate / non-duplicate pairs (local model: 0.80; Gemini: 0.89; NVIDIA: run `python -m evals.run_cluster_eval`; its endpoint was down on 22 December)
 
 ✅ **Done when:** no repeated stories, and the feed reorders after you rate stories.
 
@@ -111,25 +111,30 @@ Features: RAG chat (#8), hybrid search + reranker (#9)
 Features: story timelines (#10), multi-agent pipeline (#11), MCP server (#12)
 
 ### Timelines
-- [ ] Link stories across days (embedding similarity + shared entities)
-- [ ] `story_threads` table
-- [ ] LLM writes timeline entries ("Day 1 → Day 3 → Day 5")
-- [ ] Timeline view on the story page
+- [x] Link stories across days (embedding similarity + shared entities)
+- [x] `story_threads` table
+- [x] LLM writes timeline entries ("Day 1 → Day 3 → Day 5")
+- [x] Timeline view on the story page
+- [x] Tune the thread threshold (`python -m evals.run_thread_eval`; local 0.60, Gemini 0.80, NVIDIA estimated)
 
 ### Multi-agent pipeline (LangGraph)
-- [ ] Agents: Collector → Summarizer → Checker (validates summary vs source) → Categorizer → Ranker
-- [ ] Orchestrator graph with retries and per-agent logging
-- [ ] Compare against the Phase 1–4 pipeline (quality, cost, time)
+Runs next to the linear pipeline; cron keeps the linear one until the checker proves itself (README).
+
+- [x] Agents: Collector → Summarizer → Checker (validates summary vs source) → Categorizer → Ranker
+- [x] Orchestrator graph with retries and per-agent logging
+- [x] Compare against the Phase 1–4 pipeline (quality, cost, time)
 
 ### MCP server
-- [ ] Tools: `get_top_news(category, limit)`, `search_news(query)`, `ask_news(question)`, `get_story_timeline(story_id)`, `list_categories()`
-- [ ] Read-only by default; auth token for remote use
-- [ ] Test with Claude Desktop; add setup instructions
+- [x] Tools: `get_top_news(category, limit)`, `search_news(query)`, `ask_news(question)`, `get_story_timeline(story_id)`, `list_categories()`
+- [x] Read-only by default; auth token for remote use (sends `API_TOKEN` to a hosted API)
+- [x] Add Claude Desktop setup instructions
+- [ ] Test with Claude Desktop (tools are tested against a mocked API; needs a real run)
 
 ### Wrap-up
-- [ ] README: architecture diagram, screenshots, demo GIF, eval numbers, cost per day
+- [x] README: architecture diagram, eval numbers, cost per day
+- [ ] README: screenshots and demo GIF
 - [ ] Short demo video
-- [ ] Credit auto-news in README
+- [x] Credit auto-news in README
 
 ✅ **Done when:** you ask Claude "what's new in tech today?" and it answers using your own news system.
 
@@ -138,4 +143,5 @@ Features: story timelines (#10), multi-agent pipeline (#11), MCP server (#12)
 ## Later (after feature 12)
 - [ ] Fine-tuned small summarization model (LoRA)
 - [ ] Prompt-injection red-team test set
+- [ ] Summary cases built to provoke invented facts, for a fair verdict on the checker
 - [ ] Quality evals + observability dashboard (Langfuse)

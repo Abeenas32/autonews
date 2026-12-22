@@ -71,3 +71,14 @@ Import the repository, set **Root Directory** to `frontend`, and add:
 | `NEWS_TIME_ZONE` | `Asia/Kathmandu` |
 
 Open the site in a private window. You must land on the login page. If a login variable is missing, the site answers "Login is not set up" instead of showing your news.
+
+## 7. Claude Desktop (optional)
+
+The MCP server runs on your computer and reads the hosted API. Use the Claude Desktop config in the [README](../README.md#use-it-from-claude), with these values in `env`:
+
+| Name | Value |
+|---|---|
+| `MCP_API_URL` | `https://<name>.onrender.com` |
+| `API_TOKEN` | from step 5 |
+
+The first question after a quiet hour can take a minute while Render wakes the API.
