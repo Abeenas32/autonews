@@ -3,6 +3,7 @@ from datetime import UTC, datetime, timedelta
 import httpx
 import pytest
 
+from app.models import StoryThread
 from app.services.rank import interest_vector
 from tests.conftest import World, vec
 
@@ -95,3 +96,38 @@ def test_interest_vector() -> None:
     assert interest_vector([0.0, 2.0], None) == [0.0, 1.0]
     only_disliked = interest_vector(None, [1.0, 0.0])
     assert only_disliked is not None and only_disliked[0] == -1.0
+
+
+async def test_recent_and_category_filters(api: httpx.AsyncClient, world: World) -> None:
+    old = await world.add_story("tech", last_updated=NOON - timedelta(days=10))
+    new = await world.add_story("sports", last_updated=datetime.now(UTC))
+    assert await ids(api, days=3) == [new.id]
+    assert old.id in await ids(api, days=30)
+    assert await ids(api, "/stories/top", category="sports") == [new.id]
+    assert (await api.get("/stories/top", params={"category": "nope"})).status_code == 404
+
+
+async def test_timeline(api: httpx.AsyncClient, world: World) -> None:
+    async with world.sessions() as session:
+        thread = StoryThread(title="Saga")
+        session.add(thread)
+        await session.commit()
+    first = await world.add_story(
+        title="Start", last_updated=NOON - timedelta(days=3), thread_id=thread.id
+    )
+    second = await world.add_story(title="Next", last_updated=NOON, thread_id=thread.id)
+    async with world.sessions() as session:
+        saved = await session.get_one(StoryThread, thread.id)
+        saved.timeline = [{"story_id": first.id, "text": "It began."}]
+        await session.commit()
+    alone = await world.add_story()
+
+    body = (await api.get(f"/stories/{second.id}/timeline")).json()
+    assert body["title"] == "Saga"
+    assert [(e["story_id"], e["text"]) for e in body["entries"]] == [
+        (first.id, "It began."),
+        (second.id, "An intro."),  # not written yet: the summary stands in
+    ]
+    assert (await api.get(f"/stories/{second.id}")).json()["thread_id"] == thread.id
+    assert (await api.get(f"/stories/{alone.id}/timeline")).status_code == 404
+    assert (await api.get("/stories/999/timeline")).status_code == 404

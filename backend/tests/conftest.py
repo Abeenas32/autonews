@@ -30,7 +30,7 @@ TEST_DATABASE_URL = os.environ.get(
 )
 
 # Tables that reference these are emptied with them.
-TABLES = "categories, sources, articles, stories, llm_calls, watchlist, digests"
+TABLES = "categories, sources, articles, stories, story_threads, llm_calls, watchlist, digests"
 
 
 @pytest.fixture
@@ -126,6 +126,7 @@ class World:
         title = values.setdefault("title", f"Story {next(self._numbers)}")
         when = values.setdefault("last_updated", datetime.now(UTC))
         source_ids = values.pop("source_ids", [self.source_id])
+        tags = values.pop("tags", [])
         story = Story(
             **{
                 "summary": "An intro.",
@@ -146,6 +147,7 @@ class World:
                 published_at=when,
                 embedding=vector,
                 embedding_model="fake-model" if vector else None,
+                tags=tags,
             )
             async with self.sessions() as session:
                 session.add_all(

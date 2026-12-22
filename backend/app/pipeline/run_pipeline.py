@@ -1,5 +1,5 @@
 """One pipeline run: fetch, extract, summarize, categorize, embed, group into stories,
-alert, index for chat, prune.
+link stories into timelines, alert, index for chat, prune.
 
 Usage: python -m app.pipeline.run_pipeline [--max-articles N]
 """
@@ -9,7 +9,7 @@ import asyncio
 import logging
 import sys
 from collections import Counter
-from collections.abc import Awaitable
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 
 from app.core.config import Settings, get_settings
@@ -31,6 +31,7 @@ from app.services.rag.chunk import chunk_pending
 from app.services.retention import prune
 from app.services.summarize import Outcome, pending_article_ids, summarize_article
 from app.services.telegram import TelegramError, open_telegram
+from app.services.timeline import link_pending, write_timelines
 
 logger = logging.getLogger(__name__)
 
@@ -59,9 +60,20 @@ class PipelineResult:
 
 
 async def summarize_pending(
-    sessions: SessionFactory, router: LLMRouter, settings: Settings
+    sessions: SessionFactory,
+    router: LLMRouter,
+    settings: Settings,
+    summarize: Callable[[int], Awaitable[Outcome]] | None = None,
 ) -> tuple[Counter[Outcome], bool]:
-    """Returns outcome counts and whether the run stopped for lack of a provider."""
+    """Returns outcome counts and whether the run stopped for lack of a provider.
+
+    `summarize` handles one article; the default is a single summary call.
+    """
+
+    async def single_call(article_id: int) -> Outcome:
+        return await summarize_article(sessions, router, article_id)
+
+    handle = summarize or single_call
     queue = iter(await pending_article_ids(sessions, settings))
     outcomes: Counter[Outcome] = Counter()
     unavailable = False
@@ -70,7 +82,7 @@ async def summarize_pending(
         nonlocal unavailable
         for article_id in queue:  # shared iterator: each worker takes the next article
             try:
-                outcomes[await summarize_article(sessions, router, article_id)] += 1
+                outcomes[await handle(article_id)] += 1
             except LLMUnavailableError as exc:
                 outcomes[Outcome.SKIPPED] += 1
                 if not router.available:
@@ -130,6 +142,8 @@ async def run(sessions: SessionFactory, settings: Settings) -> PipelineResult:
         await run_step(result, "embed", embed_articles(sessions, settings))
         await run_step(result, "cluster", cluster_pending(sessions, settings))
         await run_step(result, "merge", merge_summaries(sessions, router))
+        await run_step(result, "threads", link_pending(sessions, settings))
+        await run_step(result, "timelines", write_timelines(sessions, router))
         await run_step(result, "alerts", check_watchlist(sessions, router, settings))
     # After everything the feed needs, in case the embedding quota runs out.
     await run_step(result, "chunk", chunk_articles(sessions, settings))

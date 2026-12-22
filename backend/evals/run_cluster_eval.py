@@ -33,8 +33,16 @@ def measure(scored: list[tuple[Pair, float]], threshold: float) -> tuple[float, 
     return (sum(found) / len(found) if found else 1.0), sum(found) / total
 
 
-async def main(settings: Settings) -> int:
-    pairs = [Pair.model_validate(raw) for raw in json.loads(PAIRS.read_text(encoding="utf-8"))]
+def load_pairs(path: Path) -> list[Pair]:
+    return [Pair.model_validate(raw) for raw in json.loads(path.read_text(encoding="utf-8"))]
+
+
+async def report(path: Path, settings: Settings, configured: float, label: str) -> int:
+    """Precision and recall per threshold for the labelled pairs in `path`.
+
+    `label` names what a positive pair is, e.g. "the same event".
+    """
+    pairs = load_pairs(path)
     async with open_embedder(settings, CollectCalls()) as embedder:
         vectors = await embedder.documents([text for pair in pairs for text in (pair.a, pair.b)])
         print(f"{embedder.model}, {len(pairs)} pairs")
@@ -49,16 +57,20 @@ async def main(settings: Settings) -> int:
         precision, recall = measure(scored, step / 100)
         print(f"     {step / 100:.2f}       {precision:.2f}    {recall:.2f}")
 
-    print("\nMost similar pairs that are different events:")
+    print(f"\nMost similar pairs that are not {label}:")
     different = sorted((s, p.a + " / " + p.b) for p, s in scored if not p.same)
     for similarity, text in different[-5:][::-1]:
         print(f"  {similarity:.3f}  {' '.join(text.split())[:150]}")
-    print("Least similar pairs that are the same event:")
+    print(f"Least similar pairs that are {label}:")
     same = sorted((s, p.a + " / " + p.b) for p, s in scored if p.same)
     for similarity, text in same[:5]:
         print(f"  {similarity:.3f}  {' '.join(text.split())[:150]}")
-    print(f"\nConfigured threshold: {settings.story_threshold}")
+    print(f"\nConfigured threshold: {configured}")
     return 0
+
+
+async def main(settings: Settings) -> int:
+    return await report(PAIRS, settings, settings.story_threshold, "the same event")
 
 
 if __name__ == "__main__":

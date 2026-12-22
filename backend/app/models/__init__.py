@@ -7,6 +7,7 @@ from app.models.chunk import ArticleChunk
 from app.models.llm_call import LLMCall
 from app.models.source import Source
 from app.models.story import Feedback, Story
+from app.models.thread import StoryThread
 from app.models.watch import Alert, Digest, WatchEntry
 
 __all__ = [
@@ -21,5 +22,6 @@ __all__ = [
     "LLMCall",
     "Source",
     "Story",
+    "StoryThread",
     "WatchEntry",
 ]

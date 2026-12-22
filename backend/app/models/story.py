@@ -38,6 +38,10 @@ class Story(Base):
     # coverage_count the title and summary were written for.
     summarized_coverage: Mapped[int] = mapped_column(server_default="1")
     centroid: Mapped[Any | None] = mapped_column(HALFVEC(EMBEDDING_DIMENSIONS), deferred=True)
+    # The saga this event is part of, when stories on other days continue it.
+    thread_id: Mapped[int | None] = mapped_column(
+        ForeignKey("story_threads.id", ondelete="SET NULL"), index=True
+    )
 
     articles: Mapped[list[Article]] = relationship(
         order_by=Article.published_at.desc(), viewonly=True

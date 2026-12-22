@@ -59,6 +59,13 @@ class Settings(BaseSettings):
     )
     story_window_hours: int = 48
     top_stories_hours: int = 48
+    # Timelines: stories of one saga on different days are less alike than reports of
+    # one event, so the bar is lower. Tune with evals.run_thread_eval (local and gemini:
+    # measured; nvidia: scaled from its story threshold until measured).
+    thread_similarity: dict[str, float] = Field(
+        default_factory=lambda: {"nvidia": 0.6, "gemini": 0.8, "local": 0.6}
+    )
+    thread_window_days: int = Field(default=14, gt=0)
 
     # Telegram: alerts and the digest are skipped without both values.
     telegram_bot_token: SecretStr | None = None
@@ -71,6 +78,9 @@ class Settings(BaseSettings):
 
     # Chat
     reranker: Literal["local", "none"] = "local"
+
+    # MCP server: the API it reads from. Sends api_token when that is set.
+    mcp_api_url: str = "http://127.0.0.1:8000"
 
     # Retention, in days
     chunk_days: int = Field(default=60, gt=7)
@@ -105,6 +115,10 @@ class Settings(BaseSettings):
     @property
     def story_threshold(self) -> float:
         return self.story_similarity.get(self.embedding_provider, 0.8)
+
+    @property
+    def thread_threshold(self) -> float:
+        return self.thread_similarity.get(self.embedding_provider, 0.6)
 
     @property
     def provider_order(self) -> list[str]:
