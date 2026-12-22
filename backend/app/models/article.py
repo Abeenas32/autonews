@@ -47,6 +47,9 @@ class Article(Base):
     summarized_hash: Mapped[str | None] = mapped_column(String(64))
     summary_attempts: Mapped[int] = mapped_column(server_default="0")
     last_error: Mapped[str | None] = mapped_column(Text)
+    # Set only by the agent pipeline's fact check: "ok" or "flagged" (claims not in the text).
+    check_status: Mapped[str | None] = mapped_column(String(10))
+    check_note: Mapped[str | None] = mapped_column(Text)
 
     # Deferred: large, and only clustering needs it.
     embedding: Mapped[Any | None] = mapped_column(HALFVEC(EMBEDDING_DIMENSIONS), deferred=True)
