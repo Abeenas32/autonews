@@ -1,5 +1,6 @@
 "use client";
 
+import { LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
@@ -21,7 +22,8 @@ export function ResortNotice({ status }: { status: ResortStatus }) {
   return (
     <div role="status">
       {running && (
-        <p className="mb-3 rounded-md bg-sheet px-4 py-2.5">
+        <p className="animate-fade mb-6 flex items-center gap-2.5 rounded-full border border-line bg-surface px-4 py-2.5 text-caption">
+          <LoaderCircle aria-hidden className="size-4 animate-spin text-muted" />
           Sorting recent stories into your categories. This page updates by itself.
         </p>
       )}

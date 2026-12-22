@@ -3,6 +3,7 @@
 import { type FormEvent, useId, useState, useTransition } from "react";
 
 import { saveCategory } from "@/app/actions";
+import { ErrorText } from "@/components/notice";
 import { DEFAULT_COLOR } from "@/lib/color";
 import { parseKeywords } from "@/lib/format";
 import type { Category } from "@/lib/types";
@@ -38,10 +39,10 @@ export function CategoryForm({ category, onDone }: Props) {
   }
 
   return (
-    <form onSubmit={submit} className="space-y-4 py-4">
+    <form onSubmit={submit} className="space-y-5 py-5">
       <div className="flex gap-3">
         <div className="min-w-0 flex-1">
-          <label htmlFor={`${id}-name`} className="font-medium">
+          <label htmlFor={`${id}-name`} className="text-caption font-medium">
             Name
           </label>
           <input
@@ -55,7 +56,7 @@ export function CategoryForm({ category, onDone }: Props) {
           />
         </div>
         <div>
-          <label htmlFor={`${id}-color`} className="font-medium">
+          <label htmlFor={`${id}-color`} className="text-caption font-medium">
             Tab color
           </label>
           <input
@@ -63,17 +64,17 @@ export function CategoryForm({ category, onDone }: Props) {
             name="color"
             type="color"
             defaultValue={category?.color ?? DEFAULT_COLOR}
-            className="field mt-1 block h-11 w-20 p-1"
+            className="field mt-1 block w-20 cursor-pointer p-1.5"
           />
         </div>
       </div>
       {!category?.is_fallback && (
         <>
           <div>
-            <label htmlFor={`${id}-description`} className="font-medium">
+            <label htmlFor={`${id}-description`} className="text-caption font-medium">
               What belongs here?
             </label>
-            <p id={`${id}-description-help`} className="text-[0.9375rem] text-muted">
+            <p id={`${id}-description-help`} className="text-caption text-muted">
               The AI reads this when it sorts stories.
             </p>
             <textarea
@@ -88,7 +89,7 @@ export function CategoryForm({ category, onDone }: Props) {
             />
           </div>
           <div>
-            <label htmlFor={`${id}-keywords`} className="font-medium">
+            <label htmlFor={`${id}-keywords`} className="text-caption font-medium">
               Keywords, separated by commas
             </label>
             <input
@@ -107,21 +108,17 @@ export function CategoryForm({ category, onDone }: Props) {
             type="checkbox"
             name="enabled"
             defaultChecked={category.enabled}
-            className="size-5"
+            className="size-5 accent-[var(--ink)]"
           />
           Show as a tab and sort stories into it
         </label>
       )}
-      {error && (
-        <p role="alert" className="font-medium text-danger">
-          {error}
-        </p>
-      )}
+      <ErrorText>{error}</ErrorText>
       <div className="flex gap-3">
         <button disabled={pending} className="button button-primary">
           {category ? "Save changes" : "Add category"}
         </button>
-        <button type="button" onClick={onDone} className="button">
+        <button type="button" onClick={onDone} className="button button-quiet">
           Cancel
         </button>
       </div>

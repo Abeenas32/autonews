@@ -18,6 +18,16 @@ export interface Category extends CategoryBrief {
 
 export type Rating = 1 | -1;
 
+export interface Source {
+  id: number;
+  name: string;
+  type: string;
+  url: string;
+  weight: number;
+  default_category_id: number | null;
+  enabled: boolean;
+}
+
 export interface StoryArticle {
   id: number;
   url: string;
@@ -35,9 +45,26 @@ export interface Story {
   first_seen: string;
   last_updated: string;
   coverage_count: number;
+  /** Set when stories on other days continue this one; see getTimeline. */
+  thread_id: number | null;
   rating: Rating | null;
   categories: CategoryBrief[];
   articles: StoryArticle[];
+}
+
+/** One chapter of a developing story. */
+export interface TimelineEntry {
+  story_id: number;
+  date: string;
+  headline: string;
+  text: string;
+  coverage_count: number;
+}
+
+export interface Timeline {
+  id: number;
+  title: string;
+  entries: TimelineEntry[];
 }
 
 export interface StoryPage {

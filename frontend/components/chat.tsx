@@ -1,7 +1,9 @@
 "use client";
 
+import { ArrowUp, Square } from "lucide-react";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 
+import { PageTitle } from "@/components/page-title";
 import { citedNumbers, readEvents, splitCitations } from "@/lib/chat";
 import { errorMessage } from "@/lib/errors";
 import type { CategoryBrief, ChatSource } from "@/lib/types";
@@ -93,10 +95,12 @@ export function Chat({ categories }: { categories: CategoryBrief[] }) {
 
   return (
     <>
-      <h1 className="text-3xl font-semibold">Ask your news</h1>
+      <PageTitle eyebrow="Chat" title="Ask your news">
+        Answers come only from the articles you have collected, with links to each source.
+      </PageTitle>
       {exchanges.length === 0 && (
-        <div className="mt-2 max-w-[65ch]">
-          <p>Answers come only from the articles you have collected, with links to each source.</p>
+        <div className="animate-fade mt-8">
+          <p className="eyebrow">Try</p>
           <ul className="mt-3 flex flex-wrap gap-2">
             {EXAMPLES.map((example) => (
               <li key={example}>
@@ -114,16 +118,19 @@ export function Chat({ categories }: { categories: CategoryBrief[] }) {
         </div>
       )}
 
-      <ol className="mt-4 divide-y divide-line">
+      <ol className="mt-8 divide-y divide-line">
         {exchanges.map((exchange, index) => (
-          <li key={exchange.id} className="py-5">
-            <h2 className="text-xl font-semibold">{exchange.question}</h2>
+          <li key={exchange.id} className="animate-rise py-7">
+            <h2 className="text-headline font-semibold">{exchange.question}</h2>
             <Answer exchange={exchange} pending={busy && index === exchanges.length - 1} />
           </li>
         ))}
       </ol>
 
-      <form onSubmit={submit} className="mt-2 flex flex-wrap gap-3 border-t border-line pt-5">
+      <form
+        onSubmit={submit}
+        className="sticky bottom-4 mt-4 rounded-lg border border-line-strong bg-surface p-2 shadow-[0_8px_30px_-12px_rgb(0_0_0/0.18)] focus-within:border-ink"
+      >
         <input
           ref={input}
           name="question"
@@ -133,30 +140,48 @@ export function Chat({ categories }: { categories: CategoryBrief[] }) {
           autoComplete="off"
           aria-label="Your question"
           placeholder={exchanges.length ? "Ask a follow-up question" : "Ask about your news"}
-          className="field min-w-0 flex-1 basis-full"
+          className="w-full min-w-0 bg-transparent px-3 pt-2 pb-3 placeholder:text-muted focus-visible:outline-none"
         />
-        <select name="days" aria-label="Period" className="field h-11 w-auto">
-          {PERIODS.map(({ days, label }) => (
-            <option key={days} value={days}>
-              {label}
-            </option>
-          ))}
-        </select>
-        <select name="category" aria-label="Category" className="field h-11 w-auto">
-          <option value="">All categories</option>
-          {categories.map(({ slug, name }) => (
-            <option key={slug} value={slug}>
-              {name}
-            </option>
-          ))}
-        </select>
-        {busy ? (
-          <button type="button" onClick={() => request.current?.abort()} className="button h-11">
-            Stop
-          </button>
-        ) : (
-          <button className="button button-primary h-11">Ask</button>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            name="days"
+            aria-label="Period"
+            className="field min-h-10 w-auto rounded-full py-1.5 text-caption"
+          >
+            {PERIODS.map(({ days, label }) => (
+              <option key={days} value={days}>
+                {label}
+              </option>
+            ))}
+          </select>
+          <select
+            name="category"
+            aria-label="Category"
+            className="field min-h-10 w-auto rounded-full py-1.5 text-caption"
+          >
+            <option value="">All categories</option>
+            {categories.map(({ slug, name }) => (
+              <option key={slug} value={slug}>
+                {name}
+              </option>
+            ))}
+          </select>
+          {busy ? (
+            <button
+              type="button"
+              onClick={() => request.current?.abort()}
+              className="button ml-auto min-h-10"
+            >
+              <Square aria-hidden className="size-3.5 fill-current" />
+              Stop
+            </button>
+          ) : (
+            <button className="button button-primary ml-auto min-h-10">
+              Ask
+              <ArrowUp aria-hidden className="size-4" strokeWidth={2} />
+            </button>
+          )}
+        </div>
       </form>
     </>
   );
@@ -170,7 +195,7 @@ function Answer({ exchange, pending }: { exchange: Exchange; pending: boolean })
   return (
     <>
       <div aria-live="polite" aria-busy={pending} className="mt-2 max-w-[68ch]">
-        {pending && !answer && <p className="text-muted">{status}</p>}
+        {pending && !answer && <p className="animate-pulse-soft text-muted">{status}</p>}
         <p className="whitespace-pre-wrap">
           {splitCitations(answer, sources.length).map((part, index) =>
             "text" in part ? (
@@ -180,7 +205,7 @@ function Answer({ exchange, pending }: { exchange: Exchange; pending: boolean })
                 key={index}
                 href={`#${anchor(part.cite)}`}
                 aria-label={`Source ${part.cite}`}
-                className="mx-0.5 rounded bg-drawer px-1.5 text-sm font-medium hover:underline"
+                className="mx-0.5 inline-grid h-5 min-w-5 place-items-center rounded-full bg-fill px-1.5 align-[0.1em] text-[0.6875rem] font-semibold transition-colors duration-150 hover:bg-ink hover:text-surface"
               >
                 {part.cite}
               </a>
@@ -188,19 +213,26 @@ function Answer({ exchange, pending }: { exchange: Exchange; pending: boolean })
           )}
         </p>
         {error && (
-          <p role="alert" className="mt-2 font-medium text-danger">
+          <p role="alert" className="mt-2 text-caption font-medium text-danger">
             {error}
           </p>
         )}
       </div>
       {!pending && cited.length > 0 && (
-        <ul aria-label="Sources" className="mt-3 space-y-1.5 text-[0.9375rem]">
+        <ul
+          aria-label="Sources"
+          className="animate-fade mt-5 space-y-2 border-t border-line pt-4 text-caption"
+        >
           {cited.map((number) => {
             const source = sources[number - 1];
             if (!source) return null;
             return (
-              <li key={number} id={anchor(number)} className="flex gap-2 target:bg-drawer">
-                <span className="w-5 shrink-0 text-right text-muted">{number}</span>
+              <li
+                key={number}
+                id={anchor(number)}
+                className="-mx-2 flex gap-2.5 rounded-md px-2 py-1 transition-colors duration-500 target:bg-fill"
+              >
+                <span className="w-4 shrink-0 text-right font-semibold text-muted">{number}</span>
                 <span>
                   <a
                     href={source.url}
@@ -211,7 +243,7 @@ function Answer({ exchange, pending }: { exchange: Exchange; pending: boolean })
                     {source.title}
                   </a>{" "}
                   <span className="text-muted">
-                    {source.source}, {source.published_at.slice(0, 10)}
+                    {source.source} · {source.published_at.slice(0, 10)}
                   </span>
                 </span>
               </li>

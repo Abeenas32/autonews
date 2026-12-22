@@ -1,10 +1,13 @@
 "use client";
 
+import { ArrowDown, ArrowUp, Plus } from "lucide-react";
 import { useState, useTransition } from "react";
 
 import { removeCategory, reorderCategories, resortStories } from "@/app/actions";
+import { CategoryDot } from "@/components/category-dot";
 import { CategoryForm } from "@/components/category-form";
-import { DEFAULT_COLOR } from "@/lib/color";
+import { ErrorText } from "@/components/notice";
+import { PageTitle } from "@/components/page-title";
 import type { ActionResult, Category, ResortStatus } from "@/lib/types";
 
 type Open = { kind: "edit" | "delete"; id: number } | { kind: "add" } | null;
@@ -42,62 +45,64 @@ export function CategoryManager({ categories, status }: Props) {
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-semibold">Your categories</h1>
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+        <PageTitle eyebrow="Your tabs" title="Categories">
+          These are your tabs, in this order. When you add or change one, stories from the last 7
+          days are sorted again.
+        </PageTitle>
         {open?.kind !== "add" && (
           <button onClick={() => setOpen({ kind: "add" })} className="button button-primary">
+            <Plus aria-hidden className="size-4" strokeWidth={2} />
             Add category
           </button>
         )}
       </div>
-      <p className="mt-2 max-w-[65ch]">
-        These are your tabs, in this order. When you add or change one, stories from the last 7 days
-        are sorted again.
-      </p>
-      {error && (
-        <p role="alert" className="mt-3 font-medium text-danger">
-          {error}
-        </p>
+      <div className="mt-3">
+        <ErrorText>{error}</ErrorText>
+      </div>
+
+      {open?.kind === "add" && (
+        <div className="animate-rise mt-6 rounded-lg border border-line bg-surface px-5">
+          <CategoryForm onDone={close} />
+        </div>
       )}
 
-      {open?.kind === "add" && <CategoryForm onDone={close} />}
-
-      <ul className="mt-4 divide-y divide-line border-y border-line">
+      <ul className="mt-8 divide-y divide-line border-y border-line">
         {categories.map((category, index) => {
           const mode = open && "id" in open && open.id === category.id ? open.kind : null;
           return (
             <li key={category.id}>
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
-                <span
-                  aria-hidden
-                  className="h-5 w-7 shrink-0 rounded-t-md"
-                  style={{ background: category.color ?? DEFAULT_COLOR }}
-                />
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 py-4">
+                <CategoryDot color={category.color} />
                 <div className="min-w-0 flex-1 basis-52">
-                  <h2 className="text-xl leading-tight font-semibold">
+                  <h2 className="text-headline font-semibold">
                     {category.name}
                     {!category.enabled && (
-                      <span className="ml-2 text-base font-normal text-muted">Hidden</span>
+                      <span className="eyebrow ml-2.5 align-middle">Hidden</span>
                     )}
                   </h2>
-                  <p className="text-[0.9375rem] text-muted">{category.description}</p>
+                  {category.description && (
+                    <p className="text-caption text-muted">{category.description}</p>
+                  )}
                 </div>
-                <div className="flex gap-2">
+                <div className="flex items-center gap-1">
                   <button
                     aria-label={`Move ${category.name} up`}
+                    title="Move up"
                     disabled={pending || index === 0}
                     onClick={() => move(index, index - 1)}
-                    className="button"
+                    className="icon-button"
                   >
-                    ↑
+                    <ArrowUp aria-hidden className="size-[1.125rem]" strokeWidth={1.75} />
                   </button>
                   <button
                     aria-label={`Move ${category.name} down`}
+                    title="Move down"
                     disabled={pending || index === categories.length - 1}
                     onClick={() => move(index, index + 1)}
-                    className="button"
+                    className="icon-button"
                   >
-                    ↓
+                    <ArrowDown aria-hidden className="size-[1.125rem]" strokeWidth={1.75} />
                   </button>
                   <button
                     aria-label={`Edit ${category.name}`}
@@ -105,7 +110,7 @@ export function CategoryManager({ categories, status }: Props) {
                     onClick={() =>
                       setOpen(mode === "edit" ? null : { kind: "edit", id: category.id })
                     }
-                    className="button"
+                    className="button button-quiet"
                   >
                     Edit
                   </button>
@@ -113,7 +118,7 @@ export function CategoryManager({ categories, status }: Props) {
                     <button
                       aria-label={`Delete ${category.name}`}
                       onClick={() => setOpen({ kind: "delete", id: category.id })}
-                      className="button text-danger"
+                      className="button button-quiet button-danger"
                     >
                       Delete
                     </button>
@@ -122,7 +127,11 @@ export function CategoryManager({ categories, status }: Props) {
               </div>
               {mode === "edit" && <CategoryForm category={category} onDone={close} />}
               {mode === "delete" && (
-                <div className="flex flex-wrap items-center gap-3 pb-4">
+                <div
+                  role="group"
+                  aria-label={`Delete ${category.name}?`}
+                  className="animate-rise mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-line bg-surface p-4"
+                >
                   <p className="basis-full">
                     Delete {category.name}? Stories that are only in this category move to{" "}
                     {fallback}.
@@ -131,7 +140,7 @@ export function CategoryManager({ categories, status }: Props) {
                     autoFocus
                     disabled={pending}
                     onClick={() => run(() => removeCategory(category.id))}
-                    className="button text-danger"
+                    className="button button-danger"
                   >
                     Delete category
                   </button>
@@ -145,13 +154,13 @@ export function CategoryManager({ categories, status }: Props) {
         })}
       </ul>
 
-      <section className="mt-6">
-        <h2 className="text-xl font-semibold">Sort recent stories again</h2>
-        <p className="mt-1 max-w-[65ch]">
+      <section className="mt-14">
+        <h2 className="text-headline font-semibold">Sort recent stories again</h2>
+        <p className="mt-1 max-w-[60ch] text-muted">
           This happens by itself after a change. Use it if some stories ended up in the wrong place.
         </p>
         {!status.running && status.last_updated !== null && (
-          <p className="mt-1 text-muted">
+          <p className="mt-2 text-caption text-muted">
             Last time, {status.last_updated} stories were sorted.
             {status.last_failed
               ? ` ${status.last_failed} kept their old categories because the AI did not give a usable answer. Check the API log for the reason.`
@@ -161,7 +170,7 @@ export function CategoryManager({ categories, status }: Props) {
         <button
           disabled={pending || status.running}
           onClick={() => run(resortStories)}
-          className="button mt-3"
+          className="button mt-5"
         >
           {status.running ? "Sorting…" : "Sort again"}
         </button>

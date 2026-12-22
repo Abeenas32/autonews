@@ -10,9 +10,13 @@ export const dynamic = "force-dynamic";
 export default async function LoginPage() {
   if (await isSignedIn()) redirect("/");
   return (
-    <main className="mx-auto mt-16 max-w-sm rounded-lg bg-sheet px-5 py-6 sm:px-8">
-      <h1 className="text-2xl font-bold">News Agent</h1>
-      <LoginForm />
+    <main id="content" className="grid min-h-dvh place-items-center px-4 py-12">
+      <div className="animate-rise w-full max-w-sm">
+        <p className="eyebrow">Personal edition</p>
+        <h1 className="mt-2 text-title font-semibold">News Agent</h1>
+        <p className="mt-2 text-muted">Sign in to read your news.</p>
+        <LoginForm />
+      </div>
     </main>
   );
 }

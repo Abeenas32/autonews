@@ -139,6 +139,8 @@ it("adds and removes watchlist entries", async () => {
   fireEvent.change(screen.getByLabelText("Type"), { target: { value: "company" } });
   fireEvent.click(screen.getByRole("button", { name: "Watch" }));
   await waitFor(() => expect(addWatchEntry).toHaveBeenCalledWith("OpenAI", "company"));
-  fireEvent.click(screen.getByRole("button", { name: "Stop watching Nepal" }));
+  const remove = screen.getByRole<HTMLButtonElement>("button", { name: "Stop watching Nepal" });
+  await waitFor(() => expect(remove.disabled).toBe(false)); // the add has finished
+  fireEvent.click(remove);
   await waitFor(() => expect(removeWatchEntry).toHaveBeenCalledWith(7));
 });

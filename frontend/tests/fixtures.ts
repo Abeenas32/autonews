@@ -25,6 +25,7 @@ export function story(values: Partial<Story> = {}): Story {
     first_seen: "2026-12-19T08:00:00Z",
     last_updated: "2026-12-19T10:00:00Z",
     coverage_count: 1,
+    thread_id: null,
     rating: null,
     categories: [],
     articles: [

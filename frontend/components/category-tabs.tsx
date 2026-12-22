@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 
-import { ALL_COLOR, tabStyle } from "@/lib/color";
+import { CategoryDot } from "@/components/category-dot";
 import { feedUrl } from "@/lib/feed-url";
 import type { CategoryBrief } from "@/lib/types";
 
@@ -26,20 +26,23 @@ export function CategoryTabs({ categories, active, q }: Props) {
   }, [active]);
 
   const tabs = [
-    { slug: undefined, name: "All", color: ALL_COLOR },
+    { slug: undefined, name: "All", color: null },
     ...categories.map(({ slug, name, color }) => ({ slug, name, color })),
   ];
   return (
-    <nav aria-label="Categories">
-      <ul ref={strip} className="relative flex gap-1 overflow-x-auto px-2 pt-1 sm:px-4">
+    <nav aria-label="Categories" className="-mx-4 sm:mx-0">
+      <ul
+        ref={strip}
+        className="flex gap-1.5 overflow-x-auto px-4 py-1 [scrollbar-width:none] sm:flex-wrap sm:px-0"
+      >
         {tabs.map(({ slug, name, color }) => (
           <li key={slug ?? ""} className="shrink-0">
             <Link
               href={feedUrl({ category: slug, q })}
               aria-current={slug === active ? "page" : undefined}
-              style={tabStyle(color)}
-              className="folder-tab block px-3.5 pt-3 pb-1.5 text-lg leading-tight font-medium focus-visible:-outline-offset-4"
+              className="flex min-h-10 items-center gap-2 rounded-full border border-line px-4 text-caption font-medium text-muted transition-[background-color,border-color,color] duration-150 hover:border-line-strong hover:text-ink aria-[current=page]:border-ink aria-[current=page]:bg-ink aria-[current=page]:text-surface"
             >
+              {slug && <CategoryDot color={color} />}
               {name}
             </Link>
           </li>

@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 
-import { contrast, textOn } from "@/lib/color";
 import { errorMessage } from "@/lib/errors";
 import { feedUrl, parseFeedParams } from "@/lib/feed-url";
 import { dayLabel, groupByDay, parseKeywords, timeAgo } from "@/lib/format";
@@ -71,13 +70,6 @@ describe("feed URLs", () => {
 it("parses keywords", () => {
   expect(parseKeywords(" IPL, T20,, IPL\nWorld Cup ")).toEqual(["IPL", "T20", "World Cup"]);
 });
-
-it.each(["#ffffff", "#000000", "#f59e0b", "#3b82f6", "#22c55e", "#7f7f7f"])(
-  "text on %s is readable",
-  (color) => {
-    expect(contrast(color, textOn(color))).toBeGreaterThanOrEqual(4);
-  },
-);
 
 describe("errorMessage", () => {
   it("reads both FastAPI formats", () => {

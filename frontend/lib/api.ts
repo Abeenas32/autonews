@@ -11,8 +11,10 @@ import type {
   CategoryInput,
   Rating,
   ResortStatus,
+  Source,
   Story,
   StoryPage,
+  Timeline,
   WatchEntry,
   WatchKind,
 } from "@/lib/types";
@@ -71,10 +73,12 @@ export interface StoryQuery {
   timeZone: string;
   limit: number;
   offset: number;
+  /** Only stories updated within this many days. */
+  days?: number;
 }
 
 export function getStories(query: StoryQuery): Promise<StoryPage> {
-  const { category, q, timeZone, limit, offset } = query;
+  const { category, q, timeZone, limit, offset, days } = query;
   const params = new URLSearchParams({
     tz: timeZone,
     limit: String(limit),
@@ -82,16 +86,29 @@ export function getStories(query: StoryQuery): Promise<StoryPage> {
   });
   if (category) params.set("category", category);
   if (q) params.set("q", q);
+  if (days) params.set("days", String(days));
   return getJson(`/stories?${params}`);
 }
 
 export const getTopStories = (): Promise<Story[]> => getJson("/stories/top");
+export const getStory = (id: number): Promise<Story> => getJson(`/stories/${id}`);
+
+/** null when the story is not part of a longer saga. */
+export async function getTimeline(id: number): Promise<Timeline | null> {
+  try {
+    return await getJson<Timeline>(`/stories/${id}/timeline`);
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return null;
+    throw error;
+  }
+}
 export const rateStory = (id: number, rating: Rating | null) =>
   rating === null
     ? request(`/stories/${id}/feedback`, "DELETE")
     : request(`/stories/${id}/feedback`, "PUT", { rating });
 
 export const getCategories = (): Promise<Category[]> => getJson("/categories");
+export const getSources = (): Promise<Source[]> => getJson("/sources");
 export const getResortStatus = (): Promise<ResortStatus> => getJson("/categories/resort");
 
 export const createCategory = (input: CategoryInput) => request("/categories", "POST", input);

@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 
 import { CategoryManager } from "@/components/category-manager";
 import { ApiDownNotice } from "@/components/notice";
+import { Page } from "@/components/page";
 import { ResortNotice } from "@/components/resort-notice";
-import { SiteHeader } from "@/components/site-header";
 import { ApiError, getCategories, getResortStatus } from "@/lib/api";
 
-export const metadata: Metadata = { title: "Edit categories" };
+export const metadata: Metadata = { title: "Categories" };
 export const dynamic = "force-dynamic"; // always show the current list
 
 async function load() {
@@ -22,20 +22,15 @@ async function load() {
 export default async function CategoriesPage() {
   const data = await load();
   return (
-    <>
-      <SiteHeader current="/categories" />
+    <Page current="/categories">
       {data instanceof ApiError ? (
-        <main className="rounded-lg bg-sheet px-4 sm:px-8">
-          <ApiDownNotice message={data.message} />
-        </main>
+        <ApiDownNotice message={data.message} />
       ) : (
         <>
           <ResortNotice status={data.status} />
-          <main className="rounded-lg bg-sheet px-4 py-6 sm:px-8">
-            <CategoryManager categories={data.categories} status={data.status} />
-          </main>
+          <CategoryManager categories={data.categories} status={data.status} />
         </>
       )}
-    </>
+    </Page>
   );
 }

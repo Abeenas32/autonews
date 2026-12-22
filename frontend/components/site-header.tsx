@@ -1,45 +1,48 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
 
 import { signOut } from "@/app/login/actions";
 import { hasLogin } from "@/lib/auth";
 
 const PAGES = [
+  { href: "/", name: "Feed" },
   { href: "/chat", name: "Chat" },
   { href: "/watchlist", name: "Watchlist" },
-  { href: "/categories", name: "Edit categories" },
+  { href: "/categories", name: "Categories" },
 ];
 
-interface Props {
-  /** Path of the open page. */
-  current?: string;
-  children?: ReactNode;
-}
-
-export function SiteHeader({ current, children }: Props) {
+/** `current` is the path of the open page. */
+export function SiteHeader({ current }: { current?: string }) {
   return (
-    <header className="flex flex-wrap items-center gap-x-6 gap-y-3 pt-5 pb-4">
-      <Link href="/" className="text-2xl font-bold">
-        News Agent
-      </Link>
-      {children}
-      <nav aria-label="Main" className="flex flex-wrap items-center gap-x-5 gap-y-1 sm:ml-auto">
-        {PAGES.map(({ href, name }) => (
-          <Link
-            key={href}
-            href={href}
-            aria-current={href === current ? "page" : undefined}
-            className="font-medium underline-offset-4 hover:underline aria-[current=page]:underline aria-[current=page]:decoration-2"
-          >
-            {name}
-          </Link>
-        ))}
-        {hasLogin() && (
-          <form action={signOut}>
-            <button className="font-medium underline-offset-4 hover:underline">Sign out</button>
-          </form>
-        )}
-      </nav>
+    <header className="sticky top-0 z-(--z-header) border-b border-line bg-canvas">
+      <div className="mx-auto flex h-14 max-w-page items-center gap-4 px-4 sm:px-6">
+        <Link href="/" className="shrink-0 text-[1.0625rem] font-semibold tracking-[-0.02em]">
+          News Agent
+        </Link>
+        <nav aria-label="Main" className="-mr-2 ml-auto min-w-0 overflow-x-auto">
+          <ul className="flex items-center">
+            {PAGES.map(({ href, name }) => (
+              <li key={href}>
+                <Link
+                  href={href}
+                  aria-current={href === current ? "page" : undefined}
+                  className="flex min-h-11 items-center rounded-full px-2.5 text-caption sm:px-3 font-medium text-muted transition-colors duration-150 hover:text-ink aria-[current=page]:text-ink"
+                >
+                  {name}
+                </Link>
+              </li>
+            ))}
+            {hasLogin() && (
+              <li>
+                <form action={signOut}>
+                  <button className="min-h-11 rounded-full px-2.5 text-caption sm:px-3 font-medium text-muted transition-colors duration-150 hover:text-ink">
+                    Sign out
+                  </button>
+                </form>
+              </li>
+            )}
+          </ul>
+        </nav>
+      </div>
     </header>
   );
 }

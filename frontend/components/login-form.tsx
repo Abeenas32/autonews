@@ -3,13 +3,14 @@
 import { useActionState } from "react";
 
 import { signIn } from "@/app/login/actions";
+import { ErrorText } from "@/components/notice";
 
 export function LoginForm() {
   const [state, action, pending] = useActionState(signIn, {});
   return (
-    <form action={action} className="mt-4 space-y-4">
+    <form action={action} className="mt-8 space-y-5">
       <div>
-        <label htmlFor="email" className="font-medium">
+        <label htmlFor="email" className="text-caption font-medium">
           Email
         </label>
         <input
@@ -23,7 +24,7 @@ export function LoginForm() {
         />
       </div>
       <div>
-        <label htmlFor="password" className="font-medium">
+        <label htmlFor="password" className="text-caption font-medium">
           Password
         </label>
         <input
@@ -35,12 +36,8 @@ export function LoginForm() {
           className="field mt-1"
         />
       </div>
-      {state.error && (
-        <p role="alert" className="font-medium text-danger">
-          {state.error}
-        </p>
-      )}
-      <button disabled={pending} className="button button-primary">
+      <ErrorText>{state.error}</ErrorText>
+      <button disabled={pending} className="button button-primary w-full">
         {pending ? "Signing in…" : "Sign in"}
       </button>
     </form>

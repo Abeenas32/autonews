@@ -1,5 +1,6 @@
 "use client";
 
+import { ThumbsDown, ThumbsUp } from "lucide-react";
 import { useOptimistic, useState, useTransition } from "react";
 
 import { rateStory } from "@/app/actions";
@@ -12,8 +13,8 @@ interface Props {
 }
 
 const CHOICES = [
-  { value: 1, icon: "👍", label: "More like this" },
-  { value: -1, icon: "👎", label: "Less like this" },
+  { value: 1, Icon: ThumbsUp, label: "More like this" },
+  { value: -1, Icon: ThumbsDown, label: "Less like this" },
 ] as const;
 
 /** Clicking the chosen button again removes the rating. */
@@ -32,13 +33,13 @@ export function RatingButtons({ storyId, headline, rating }: Props) {
   }
 
   return (
-    <span className="ml-auto flex items-center gap-1">
+    <span className="ml-auto flex items-center gap-0.5">
       {error && (
-        <span role="alert" className="text-danger">
+        <span role="alert" className="mr-2 text-caption text-danger">
           {error}
         </span>
       )}
-      {CHOICES.map(({ value, icon, label }) => (
+      {CHOICES.map(({ value, Icon, label }) => (
         <button
           key={value}
           type="button"
@@ -47,9 +48,9 @@ export function RatingButtons({ storyId, headline, rating }: Props) {
           aria-pressed={shown === value}
           disabled={pending}
           onClick={() => choose(value)}
-          className="size-10 rounded-md border border-transparent opacity-60 hover:border-muted hover:opacity-100 aria-pressed:border-ink aria-pressed:bg-drawer aria-pressed:opacity-100"
+          className="icon-button"
         >
-          <span aria-hidden>{icon}</span>
+          <Icon aria-hidden className="size-[1.125rem]" strokeWidth={1.75} />
         </button>
       ))}
     </span>
