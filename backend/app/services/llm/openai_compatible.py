@@ -1,5 +1,6 @@
 """Provider for OpenAI-compatible chat APIs: NVIDIA and Groq."""
 
+from collections.abc import AsyncIterator
 from typing import Any
 
 import httpx
@@ -9,10 +10,11 @@ from app.services.llm.base import (
     Completion,
     Prompt,
     ProviderError,
+    StreamPart,
     TransientError,
     with_schema_instructions,
 )
-from app.services.llm.http import post_json
+from app.services.llm.http import post_json, stream_json
 
 NVIDIA_BASE_URL = "https://integrate.api.nvidia.com/v1"
 GROQ_BASE_URL = "https://api.groq.com/openai/v1"
@@ -56,8 +58,23 @@ class OpenAICompatibleProvider:
                 return completion
         return await self._chat(with_schema_instructions(prompt, schema), {})
 
-    async def _chat(self, prompt: Prompt, extra: dict[str, Any]) -> Completion:
-        body: dict[str, Any] = {
+    async def stream(self, prompt: Prompt) -> AsyncIterator[StreamPart]:
+        extra = {**self._extra_body, "stream": True, "stream_options": {"include_usage": True}}
+        async for data in stream_json(
+            self._client, self._url, self._headers, self._body(prompt, extra)
+        ):
+            try:
+                choices = data.get("choices") or [{}]  # the last event only has the usage
+                text = (choices[0].get("delta") or {}).get("content") or ""
+                usage = data.get("usage") or {}
+            except (AttributeError, IndexError, TypeError) as exc:
+                raise TransientError("unexpected stream event") from exc
+            yield StreamPart(
+                text, usage.get("prompt_tokens") or 0, usage.get("completion_tokens") or 0
+            )
+
+    def _body(self, prompt: Prompt, extra: dict[str, Any]) -> dict[str, Any]:
+        return {
             "model": self.model,
             "messages": [
                 {"role": "system", "content": prompt.system},
@@ -67,6 +84,9 @@ class OpenAICompatibleProvider:
             "max_tokens": 4096,
             **extra,
         }
+
+    async def _chat(self, prompt: Prompt, extra: dict[str, Any]) -> Completion:
+        body = self._body(prompt, extra)
         data = await post_json(self._client, self._url, self._headers, body)
         try:
             text = data["choices"][0]["message"]["content"] or ""

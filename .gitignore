@@ -29,3 +29,6 @@ next-env.d.ts
 .idea/
 .vscode/
 *.log
+
+# Article texts for the search eval; not ours to publish
+backend/evals/corpus.json

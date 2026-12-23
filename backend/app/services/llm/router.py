@@ -3,6 +3,7 @@
 import asyncio
 import logging
 import time
+from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from decimal import Decimal
 from typing import TypeVar
@@ -88,6 +89,42 @@ class LLMRouter:
                 return result
         if output_error is not None:
             raise LLMOutputError(output_error)
+        raise LLMUnavailableError("no LLM provider is available")
+
+    async def stream(self, prompt: Prompt, purpose: str) -> AsyncIterator[str]:
+        """Plain text as it is written, for chat only; everything else uses `complete`.
+
+        The provider can only change before the first text: the reader has already seen
+        what was sent, and another model would start a different answer.
+        """
+        for slot in self._slots:
+            if slot.disabled:
+                continue
+            await slot.limiter.wait()
+            started = time.monotonic()
+            text, tokens_in, tokens_out = "", 0, 0
+            error: str | None = "stopped by the reader"  # unless the loop below ends normally
+            try:
+                async for part in slot.provider.stream(prompt):
+                    # Running totals, not increments: some providers repeat them.
+                    tokens_in = max(tokens_in, part.tokens_in)
+                    tokens_out = max(tokens_out, part.tokens_out)
+                    if part.text:
+                        text += part.text
+                        yield part.text
+                error = None if text else "empty answer"
+            except ProviderError as exc:
+                error = str(exc)
+                slot.disabled = slot.disabled or isinstance(exc, AuthError)
+                logger.warning("%s failed while streaming: %s", slot.provider.name, exc)
+            finally:
+                await self._record(
+                    slot, purpose, started, Completion(text, tokens_in, tokens_out), error
+                )
+            if error is None:
+                return
+            if text:
+                raise LLMUnavailableError(f"{slot.provider.name} stopped in the middle")
         raise LLMUnavailableError("no LLM provider is available")
 
     async def _ask(self, slot: ProviderSlot, prompt: Prompt, schema: type[T], purpose: str) -> T:

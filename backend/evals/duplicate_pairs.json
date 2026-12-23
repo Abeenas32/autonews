@@ -1,0 +1,302 @@
+[
+  {
+    "same": true,
+    "a": "Central bank cuts rates to 4.25%\nPolicymakers lowered the benchmark rate by a quarter point, citing slower inflation.",
+    "b": "Bank lowers borrowing costs by a quarter point\nThe benchmark interest rate falls to 4.25% as inflation eases, policymakers said."
+  },
+  {
+    "same": true,
+    "a": "Magnitude 6.4 quake hits western Nepal\nAt least 12 people were injured near Jajarkot and dozens of houses collapsed.",
+    "b": "Strong earthquake damages homes in Jajarkot\nA 6.4-magnitude tremor injured a dozen people in western Nepal overnight."
+  },
+  {
+    "same": true,
+    "a": "OpenAI releases a cheaper reasoning model\nThe new model costs half as much as its predecessor and is available to developers today.",
+    "b": "OpenAI halves the price of reasoning with its latest model\nDevelopers can use the smaller, cheaper model from today."
+  },
+  {
+    "same": true,
+    "a": "India beat Australia by six wickets in Perth\nKohli's unbeaten 84 guided the chase of 241.",
+    "b": "Kohli's 84 not out seals India win over Australia\nIndia chased 241 in Perth with six wickets in hand."
+  },
+  {
+    "same": true,
+    "a": "Apple unveils a foldable iPhone\nThe device opens to a 7.8-inch screen and starts at $1,999.",
+    "b": "Apple's first foldable phone starts at $1,999\nThe new iPhone unfolds into a small tablet with a 7.8-inch display."
+  },
+  {
+    "same": true,
+    "a": "Airline cancels 300 flights after IT failure\nA software update grounded planes across Europe on Monday morning.",
+    "b": "Software glitch grounds airline's European fleet\nAbout 300 flights were cancelled on Monday after a faulty update."
+  },
+  {
+    "same": true,
+    "a": "Parliament passes the citizenship bill\nThe bill was approved by 148 votes after months of debate in Kathmandu.",
+    "b": "Nepal's lower house approves citizenship law\nLawmakers voted 148 in favour of the long-debated bill."
+  },
+  {
+    "same": true,
+    "a": "SpaceX catches Starship booster again\nThe company's tenth test flight ended with the booster back at the tower.",
+    "b": "Starship's tenth test ends with booster catch\nSpaceX's launch tower caught the returning rocket stage in Texas."
+  },
+  {
+    "same": true,
+    "a": "Court blocks merger of two grocery chains\nA judge ruled the $25 billion deal would raise food prices.",
+    "b": "Judge halts $25bn supermarket merger\nThe court said shoppers would pay more if the two chains combined."
+  },
+  {
+    "same": true,
+    "a": "Manchester City sign striker for 80m pounds\nThe 22-year-old signed a five-year contract on Friday.",
+    "b": "City complete 80m pound deal for young forward\nThe 22-year-old joins Manchester City until 2031."
+  },
+  {
+    "same": true,
+    "a": "New malaria vaccine cuts cases by 75%\nA trial in four African countries tested 4,800 children.",
+    "b": "Malaria jab shows 75% protection in large trial\nNearly 5,000 children in four African countries took part."
+  },
+  {
+    "same": true,
+    "a": "Volcano erupts on Iceland's Reykjanes peninsula\nThe town of Grindavik was evacuated again.",
+    "b": "Grindavik evacuated as Icelandic volcano erupts\nLava broke through on the Reykjanes peninsula overnight."
+  },
+  {
+    "same": true,
+    "a": "Nvidia profit doubles on AI chip demand\nQuarterly revenue reached a record $68 billion.",
+    "b": "Record quarter for Nvidia as AI spending grows\nThe chipmaker reported revenue of $68 billion and twice the profit."
+  },
+  {
+    "same": true,
+    "a": "Ceasefire agreed after three days of border clashes\nBoth governments confirmed the truce brokered by Qatar.",
+    "b": "Qatar brokers truce to end border fighting\nThe two neighbours agreed to stop fighting after three days."
+  },
+  {
+    "same": true,
+    "a": "Streaming service raises prices by $2\nThe ad-free plan will cost $19.99 from January.",
+    "b": "Ad-free streaming plan goes up to $19.99\nSubscribers will pay $2 more each month from January."
+  },
+  {
+    "same": true,
+    "a": "Hackers steal data of 40 million customers\nThe phone company said names and addresses were taken.",
+    "b": "Phone company admits breach affecting 40 million\nAttackers copied customers' names and addresses, the operator said."
+  },
+  {
+    "same": true,
+    "a": "Climate summit ends with funding deal\nRich countries promised $300 billion a year by 2035.",
+    "b": "Countries agree $300bn a year in climate finance\nThe summit's final text sets a 2035 deadline for rich nations."
+  },
+  {
+    "same": true,
+    "a": "Teenager wins chess world title\nThe 18-year-old beat the champion in game 14.",
+    "b": "Youngest chess world champion crowned at 18\nThe final 14th game decided the title match."
+  },
+  {
+    "same": true,
+    "a": "Pokhara airport gets first regular international flight\nThe plane from Delhi landed with 160 passengers.",
+    "b": "First scheduled foreign flight lands in Pokhara\nA service from Delhi brought 160 passengers to the new airport."
+  },
+  {
+    "same": true,
+    "a": "Tesla recalls 2 million cars over autopilot warnings\nThe fix will be delivered as a software update.",
+    "b": "Two million Teslas recalled to fix driver alerts\nAn over-the-air update will change the autopilot warnings."
+  },
+  {
+    "same": true,
+    "a": "Scientists find water ice near Moon's south pole\nAn orbiter's radar mapped deposits in a shadowed crater.",
+    "b": "Radar reveals ice in dark lunar crater\nThe orbiter data points to frozen water near the south pole of the Moon."
+  },
+  {
+    "same": true,
+    "a": "Prime minister resigns after budget defeat\nHe lost the confidence vote by 12 votes.",
+    "b": "Government falls as PM quits over budget\nThe prime minister stepped down after losing a confidence vote."
+  },
+  {
+    "same": true,
+    "a": "Lakers trade star guard to Miami\nLos Angeles gets two players and a first-round pick.",
+    "b": "Heat land star guard in trade with Lakers\nMiami sent two players and a first-round pick to Los Angeles."
+  },
+  {
+    "same": true,
+    "a": "EU fines Meta 800 million euros\nRegulators said its classified ads hurt rivals.",
+    "b": "Meta hit with 800m euro EU antitrust fine\nThe Commission objected to how Facebook ties in its marketplace."
+  },
+  {
+    "same": true,
+    "a": "Floods kill 30 in southern Spain\nA year's worth of rain fell in eight hours near Valencia.",
+    "b": "At least 30 dead as floods sweep Valencia region\nSpain saw a year of rain within hours."
+  },
+  {
+    "same": false,
+    "a": "India beat Australia by six wickets in Perth\nKohli's unbeaten 84 guided the chase of 241.",
+    "b": "India beat Australia by 40 runs in Adelaide\nBumrah took five wickets in the second match of the series."
+  },
+  {
+    "same": false,
+    "a": "Central bank cuts rates to 4.25%\nPolicymakers lowered the benchmark rate by a quarter point.",
+    "b": "Bank of Japan raises rates to 1%\nJapan's central bank tightened policy as wages grew."
+  },
+  {
+    "same": false,
+    "a": "Magnitude 6.4 quake hits western Nepal\nAt least 12 people were injured near Jajarkot.",
+    "b": "Magnitude 6.1 quake shakes eastern Turkey\nSchools closed in Malatya but nobody was hurt."
+  },
+  {
+    "same": false,
+    "a": "OpenAI releases a cheaper reasoning model\nThe new model costs half as much as its predecessor.",
+    "b": "Google releases a faster Gemini model\nThe new model answers twice as fast and is free to try."
+  },
+  {
+    "same": false,
+    "a": "OpenAI releases a cheaper reasoning model\nDevelopers can use it from today.",
+    "b": "OpenAI hires a new finance chief\nThe executive joins from a large bank next month."
+  },
+  {
+    "same": false,
+    "a": "Apple unveils a foldable iPhone\nThe device starts at $1,999.",
+    "b": "Samsung unveils a thinner foldable phone\nThe new Galaxy Fold weighs 210 grams."
+  },
+  {
+    "same": false,
+    "a": "Apple unveils a foldable iPhone\nThe device starts at $1,999.",
+    "b": "Apple fixes a security flaw in iPhones\nUsers should install the update, which closes a hole used by attackers."
+  },
+  {
+    "same": false,
+    "a": "Manchester City sign striker for 80m pounds\nThe 22-year-old signed a five-year contract.",
+    "b": "Manchester City lose at home to Brighton\nTwo late goals ended a run of 15 unbeaten games."
+  },
+  {
+    "same": false,
+    "a": "Nvidia profit doubles on AI chip demand\nQuarterly revenue reached $68 billion.",
+    "b": "AMD revenue grows 30% on AI chips\nThe rival chipmaker raised its forecast for next year."
+  },
+  {
+    "same": false,
+    "a": "Nvidia profit doubles on AI chip demand\nQuarterly revenue reached $68 billion.",
+    "b": "Nvidia shows a new chip for robots\nThe module is meant for humanoid machines and drones."
+  },
+  {
+    "same": false,
+    "a": "SpaceX catches Starship booster again\nThe tenth test flight ended at the tower.",
+    "b": "SpaceX launches 24 Starlink satellites\nA Falcon 9 lifted off from Florida on Tuesday."
+  },
+  {
+    "same": false,
+    "a": "EU fines Meta 800 million euros\nRegulators said its classified ads hurt rivals.",
+    "b": "EU fines Apple over music streaming rules\nThe company must let apps link to cheaper offers."
+  },
+  {
+    "same": false,
+    "a": "Floods kill 30 in southern Spain\nA year's worth of rain fell near Valencia.",
+    "b": "Landslide kills 30 in Papua New Guinea\nA village was buried after heavy rain in the highlands."
+  },
+  {
+    "same": false,
+    "a": "Floods block highway to Kathmandu\nTrucks have been stuck at Mugling since Tuesday.",
+    "b": "Kathmandu air quality worst in the world\nResidents were told to wear masks as haze covered the valley."
+  },
+  {
+    "same": false,
+    "a": "Parliament passes the citizenship bill\n148 lawmakers voted in favour in Kathmandu.",
+    "b": "Parliament passes the education bill\nTeachers ended their protest in Kathmandu after the vote."
+  },
+  {
+    "same": false,
+    "a": "Prime minister resigns after budget defeat\nHe lost the confidence vote by 12 votes.",
+    "b": "New prime minister sworn in\nThe former mayor promised elections within six months."
+  },
+  {
+    "same": false,
+    "a": "Volcano erupts on Iceland's Reykjanes peninsula\nGrindavik was evacuated again.",
+    "b": "Volcano erupts in Indonesia\nMount Lewotobi sent ash 10 km high and closed Bali's airport."
+  },
+  {
+    "same": false,
+    "a": "Lakers trade star guard to Miami\nLos Angeles gets two players and a pick.",
+    "b": "Lakers beat Miami in overtime\nJames scored 38 points in the 121-118 win."
+  },
+  {
+    "same": false,
+    "a": "Tesla recalls 2 million cars over autopilot warnings\nA software update will fix it.",
+    "b": "Tesla opens a factory in Thailand\nThe plant will build the Model Y from next year."
+  },
+  {
+    "same": false,
+    "a": "Tesla recalls 2 million cars over autopilot warnings\nA software update will fix it.",
+    "b": "Ford recalls 600,000 trucks over brake leaks\nDealers will replace a hose for free."
+  },
+  {
+    "same": false,
+    "a": "New malaria vaccine cuts cases by 75%\nA trial in four African countries tested 4,800 children.",
+    "b": "New tuberculosis vaccine enters final trial\n20,000 adults in seven countries will take part."
+  },
+  {
+    "same": false,
+    "a": "Hackers steal data of 40 million customers\nA phone company lost names and addresses.",
+    "b": "Hospital chain hit by ransomware\nOperations were postponed in 14 hospitals."
+  },
+  {
+    "same": false,
+    "a": "Teenager wins chess world title\nThe 18-year-old won game 14.",
+    "b": "Chess champion draws game six\nThe title match is level at three points each."
+  },
+  {
+    "same": false,
+    "a": "Climate summit ends with funding deal\nRich countries promised $300 billion a year.",
+    "b": "Climate summit opens with call for action\nLeaders of 190 countries arrived for two weeks of talks."
+  },
+  {
+    "same": false,
+    "a": "Ceasefire agreed after three days of border clashes\nQatar brokered the truce.",
+    "b": "Ceasefire talks collapse in Doha\nNegotiators left without a date for new talks on the war in Sudan."
+  },
+  {
+    "same": false,
+    "a": "Court blocks merger of two grocery chains\nA judge stopped the $25 billion deal.",
+    "b": "Court lets airline merger go ahead\nThe judge rejected the government's competition concerns."
+  },
+  {
+    "same": false,
+    "a": "Pokhara airport gets first regular international flight\nThe plane came from Delhi.",
+    "b": "Pokhara airport contract under investigation\nThe anti-corruption body is looking at the building costs."
+  },
+  {
+    "same": false,
+    "a": "Nepal beat UAE to reach T20 World Cup\nAiree hit 64 in Muscat.",
+    "b": "Nepal lose to Scotland by two runs\nThe League 2 match in Kirtipur went to the last ball."
+  },
+  {
+    "same": false,
+    "a": "Streaming service raises prices by $2\nThe ad-free plan will cost $19.99.",
+    "b": "Streaming service cancels fantasy series\nThe show ends after two seasons."
+  },
+  {
+    "same": false,
+    "a": "Scientists find water ice near Moon's south pole\nRadar mapped a shadowed crater.",
+    "b": "Private lander tips over on the Moon\nThe spacecraft touched down near the south pole but lost power."
+  },
+  {
+    "same": false,
+    "a": "Oil prices fall 4% on supply worries\nProducers plan to pump more from April.",
+    "b": "Gold reaches a record high\nInvestors bought the metal as the dollar weakened."
+  },
+  {
+    "same": false,
+    "a": "Arsenal draw Real Madrid in quarter-finals\nThe first leg is in London in April.",
+    "b": "Arsenal beat Real Madrid 3-0\nRice scored two free kicks in the first leg in London."
+  },
+  {
+    "same": false,
+    "a": "Fire destroys market in Dhaka\nHundreds of shops burned down before dawn.",
+    "b": "Fire at Los Angeles recycling plant\nResidents were told to keep their windows shut."
+  },
+  {
+    "same": false,
+    "a": "Everest season opens with higher permit fee\nClimbers now pay $15,000.",
+    "b": "Sherpa climbs Everest for the 32nd time\nKami Rita broke his own record on Tuesday."
+  },
+  {
+    "same": false,
+    "a": "Microsoft cuts 6,000 jobs\nThe company wants fewer layers of management.",
+    "b": "Intel cuts 15,000 jobs\nThe chipmaker is trying to save $10 billion."
+  }
+]

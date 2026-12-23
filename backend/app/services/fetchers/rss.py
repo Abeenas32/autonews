@@ -1,6 +1,7 @@
 """RSS / Atom fetcher."""
 
 import calendar
+from collections import Counter
 from datetime import UTC, datetime
 from html.parser import HTMLParser
 from typing import Any
@@ -10,6 +11,9 @@ import feedparser
 from app.services.fetchers.base import FetchError, RawArticle
 from app.services.fetchers.http import PoliteClient
 from app.services.fetchers.urls import is_public_http_url, strip_tracking
+
+# This many items with the same time means the feed's build time, not the stories'.
+SHARED_DATE_LIMIT = 5
 
 
 class _TextExtractor(HTMLParser):
@@ -44,14 +48,14 @@ def html_to_text(html: str) -> str:
     return "\n".join(line for line in lines if line)
 
 
-def _published_at(entry: Any, now: datetime) -> datetime:
+def _published_at(entry: Any, now: datetime) -> datetime | None:
     parsed = entry.get("published_parsed") or entry.get("updated_parsed")
     if not parsed:
-        return now
+        return None
     try:
         published = datetime.fromtimestamp(calendar.timegm(parsed), tz=UTC)
     except (ValueError, OverflowError, OSError):
-        return now
+        return None
     return min(published, now)  # a wrong future date would pin the item to the top
 
 
@@ -66,17 +70,21 @@ def parse_feed(body: bytes, now: datetime) -> list[RawArticle]:
     if not feed.entries and (feed.bozo or not feed.version):
         raise FetchError(f"not a valid feed: {feed.get('bozo_exception', 'unknown format')}")
     articles = []
+    dates = Counter(_published_at(entry, now) for entry in feed.entries)
     for entry in feed.entries:
         title = html_to_text(str(entry.get("title", "")))
         link = str(entry.get("link", "")).strip()
         if not title or not is_public_http_url(link):
             continue
+        published_at = _published_at(entry, now)
         articles.append(
             RawArticle(
                 url=strip_tracking(link),
                 title=title,
                 text=html_to_text(_entry_html(entry)),
-                published_at=_published_at(entry, now),
+                published_at=published_at or now,
+                date_is_reliable=published_at is not None
+                and dates[published_at] < SHARED_DATE_LIMIT,
             )
         )
     return articles

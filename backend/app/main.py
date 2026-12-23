@@ -4,12 +4,12 @@ import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
-from app.api import articles, categories, sources
-from app.api.deps import SessionDep
+from app.api import articles, categories, chat, sources, stories, watchlist
+from app.api.deps import SessionDep, require_token
 from app.core.config import get_settings
 from app.core.db import get_engine
 from app.core.logging import setup_logging
@@ -26,16 +26,21 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     await get_engine().dispose()
 
 
-app = FastAPI(title="News Agent", version="0.1.0", lifespan=lifespan)
+app = FastAPI(
+    title="News Agent",
+    version="0.1.0",
+    lifespan=lifespan,
+    # Also switches off /docs and /redoc.
+    openapi_url="/openapi.json" if get_settings().environment == "development" else None,
+)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=get_settings().cors_origin_list,
     allow_methods=["*"],
     allow_headers=["*"],
 )
-app.include_router(articles.router)
-app.include_router(categories.router)
-app.include_router(sources.router)
+for module in (articles, categories, chat, sources, stories, watchlist):
+    app.include_router(module.router, dependencies=[Depends(require_token)])
 
 
 @app.get("/health", tags=["health"])

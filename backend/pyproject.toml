@@ -18,9 +18,17 @@ dependencies = [
     "httpx>=0.27",
     "feedparser>=6.0.11",
     "trafilatura>=1.12",
+    "pgvector>=0.5",
+    "tzdata>=2024.1",
 ]
 
 [project.optional-dependencies]
+# Models that run on this machine: the chat reranker and EMBEDDING_PROVIDER=local.
+local = ["fastembed>=0.7"]
+# The MCP server for Claude Desktop: python -m app.mcp.server
+mcp = ["mcp>=2.4,<3"]
+# The LangGraph pipeline: python -m app.pipeline.run_agents
+agents = ["langgraph>=1.3,<2"]
 dev = [
     "pytest>=8.2",
     "pytest-asyncio>=0.24",
@@ -51,7 +59,7 @@ strict = true
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
-module = ["feedparser.*", "trafilatura.*"]
+module = ["feedparser.*", "trafilatura.*", "pgvector.*", "fastembed.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

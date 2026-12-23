@@ -222,3 +222,38 @@ def assert_strict(node: Any) -> None:
 @pytest.mark.parametrize("schema", [SummaryOutput, CategorizeOutput])
 def test_schemas_fit_strict_json_mode(schema: type[LLMSchema]) -> None:
     assert_strict(schema.model_json_schema())
+
+
+def _sse(*events: object) -> str:
+    return "".join(f"data: {json.dumps(event)}\n\n" for event in events) + "data: [DONE]\n\n"
+
+
+@respx.mock
+async def test_openai_compatible_stream() -> None:
+    respx.post("https://x.test/chat/completions").respond(
+        text=_sse(
+            {"choices": [{"delta": {"role": "assistant"}}]},
+            {"choices": [{"delta": {"content": "Hi"}}]},
+            {"choices": [], "usage": {"prompt_tokens": 5, "completion_tokens": 2}},
+        )
+    )
+    async with httpx.AsyncClient() as client:
+        provider = OpenAICompatibleProvider(
+            name="x", model="m", base_url="https://x.test", api_key="k", client=client
+        )
+        parts = [part async for part in provider.stream(PROMPT)]
+    assert "".join(part.text for part in parts) == "Hi"
+    assert (parts[-1].tokens_in, parts[-1].tokens_out) == (5, 2)
+
+
+@respx.mock
+async def test_gemini_stream_and_errors() -> None:
+    event = {"candidates": [{"content": {"parts": [{"text": "Hi"}]}}]}
+    route = respx.post(url__regex=r".*:streamGenerateContent\?alt=sse$")
+    route.side_effect = [httpx.Response(200, text=_sse(event)), httpx.Response(429)]
+    async with httpx.AsyncClient() as client:
+        provider = GeminiProvider(model="m", api_key="k", client=client)
+        assert [part.text async for part in provider.stream(PROMPT)] == ["Hi"]
+        with pytest.raises(TransientError):
+            async for _ in provider.stream(PROMPT):
+                pass

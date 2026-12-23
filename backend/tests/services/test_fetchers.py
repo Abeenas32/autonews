@@ -7,7 +7,7 @@ import respx
 
 from app.core.config import Settings
 from app.services.fetchers.base import FetchError, RawArticle
-from app.services.fetchers.extract import full_text
+from app.services.fetchers.extract import complete_article, page_date
 from app.services.fetchers.http import PoliteClient
 from app.services.fetchers.rss import RSSFetcher, parse_feed
 from app.services.fetchers.urls import is_public_http_url, strip_tracking, url_hash
@@ -105,35 +105,96 @@ async def test_client_errors_become_fetch_errors(settings: Settings) -> None:
 
 
 PAGE = "<html><body><article>" + "<p>A full paragraph about the match.</p>" * 40 + "</article>"
+LONG = "word " * 300
+
+
+def raw(text: str, reliable: bool = True) -> RawArticle:
+    return RawArticle(
+        url="https://example.com/a",
+        title="T",
+        text=text,
+        published_at=NOW,
+        date_is_reliable=reliable,
+    )
 
 
 @respx.mock
 async def test_short_text_is_replaced_by_the_page_text(client: PoliteClient) -> None:
     respx.get("https://example.com/robots.txt").respond(404)
     respx.get("https://example.com/a").respond(html=PAGE)
-    assert "full paragraph" in await full_text(client, "https://example.com/a", "Snippet")
+    assert "full paragraph" in (await complete_article(client, raw("Snippet"))).text
 
 
 @respx.mock
-async def test_long_feed_text_needs_no_request(client: PoliteClient) -> None:
-    text = "word " * 300
-    assert await full_text(client, "https://example.com/a", text) == text
+async def test_a_complete_item_needs_no_request(client: PoliteClient) -> None:
+    assert await complete_article(client, raw(LONG)) == raw(LONG)
     assert not respx.calls
 
 
 @respx.mock
-async def test_snippet_is_kept_when_the_page_is_unavailable(client: PoliteClient) -> None:
+async def test_unreliable_date_comes_from_the_page(client: PoliteClient) -> None:
+    respx.get("https://example.com/robots.txt").respond(404)
+    respx.get("https://example.com/a").respond(
+        html=PAGE + '<script>{"datePublished":"2026-12-16T17:31:02Z"}</script>'
+    )
+    done = await complete_article(client, raw(LONG, reliable=False))
+    assert done.published_at == datetime(2026, 12, 16, 17, 31, 2, tzinfo=UTC)
+    assert done.text == LONG
+
+
+@respx.mock
+async def test_feed_item_is_kept_when_the_page_is_unavailable(client: PoliteClient) -> None:
     respx.get("https://example.com/robots.txt").respond(404)
     respx.get("https://example.com/a").respond(403)
-    assert await full_text(client, "https://example.com/a", "Snip\x00pet") == "Snippet"
+    done = await complete_article(client, raw("Snip\x00pet", reliable=False))
+    assert (done.text, done.published_at) == ("Snippet", NOW)
 
 
 @respx.mock
 async def test_robots_txt_is_respected(client: PoliteClient) -> None:
     respx.get("https://example.com/robots.txt").respond(text="User-agent: *\nDisallow: /a")
     page = respx.get("https://example.com/a").respond(html=PAGE)
-    assert await full_text(client, "https://example.com/a", "Snippet") == "Snippet"
+    assert (await complete_article(client, raw("Snippet"))).text == "Snippet"
     assert not page.called
+
+
+@pytest.mark.parametrize(
+    ("path", "html", "expected"),
+    [
+        ("/a", '"datePublished": "2026-12-16T10:00:00+05:45"', datetime(2026, 12, 16, 4, 15)),
+        ("/2026/12/16/a", '"datePublished": "2026-12-16T10:00:00"', datetime(2026, 12, 16, 10)),
+        ("/2026/12/16/a", '"datePublished": "2015-02-05T08:00:00"', datetime(2026, 12, 16, 12)),
+        (
+            "/a",
+            '<meta property="article:published_time" content="2026-12-16T10:00:00Z">',
+            datetime(2026, 12, 16, 10),
+        ),
+        ("/national/2026/12/16/a", "", datetime(2026, 12, 16, 12)),
+        ("/2026/13/45/a", "", None),
+        ("/a", "<p>Founded on 5 February 2015</p>", None),
+    ],
+)
+def test_page_date(path: str, html: str, expected: datetime | None) -> None:
+    found = page_date(f"https://example.com{path}", html)
+    assert found == (expected and expected.replace(tzinfo=UTC))
+
+
+def test_missing_and_shared_feed_dates_are_unreliable() -> None:
+    def feed(*dates: str) -> bytes:
+        items = "".join(
+            f"<item><title>T{n}</title><link>https://e.com/{n}</link>{date}</item>"
+            for n, date in enumerate(dates)
+        )
+        return f'<rss version="2.0"><channel><title>T</title>{items}</channel></rss>'.encode()
+
+    same = "<pubDate>Fri, 18 Dec 2026 10:00:00 GMT</pubDate>"
+    other = "<pubDate>Fri, 18 Dec 2026 11:00:00 GMT</pubDate>"
+    assert [a.date_is_reliable for a in parse_feed(feed(same, other, ""), NOW)] == [
+        True,
+        True,
+        False,
+    ]
+    assert not any(a.date_is_reliable for a in parse_feed(feed(*[same] * 5), NOW))
 
 
 def test_select_recent_drops_old_and_duplicate_items(settings: Settings) -> None:

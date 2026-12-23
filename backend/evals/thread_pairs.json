@@ -1,0 +1,152 @@
+[
+  {
+    "same": true,
+    "a": "Board removes chief executive of AI lab\nDirectors said the CEO had not been candid with them.",
+    "b": "Ousted AI lab chief returns as CEO\nThe executive is reinstated days after the board fired him, and most directors step down."
+  },
+  {
+    "same": true,
+    "a": "Floods hit Koshi province after heavy rain\nRivers burst their banks and thousands leave their homes.",
+    "b": "Koshi flood death toll rises to 40\nRescue teams reach cut-off villages as water levels fall."
+  },
+  {
+    "same": true,
+    "a": "Government announces fuel price increase\nPetrol and diesel cost 8 percent more from Sunday.",
+    "b": "Transport unions strike over fuel prices\nBuses stay off the roads as drivers protest the recent increase."
+  },
+  {
+    "same": true,
+    "a": "Chipmaker unveils new AI accelerator\nThe company says the chip trains models twice as fast.",
+    "b": "New AI accelerator starts shipping to cloud providers\nThe first systems with the chip reach data centers this week."
+  },
+  {
+    "same": true,
+    "a": "Nepal beat UAE in World Cup qualifier opener\nThe bowlers restricted the hosts to 140.",
+    "b": "Nepal reach World Cup qualifier final\nA third straight win puts the team one match from the tournament."
+  },
+  {
+    "same": true,
+    "a": "Regulator opens antitrust probe into app store\nOfficials will examine fees charged to developers.",
+    "b": "App store operator fined over developer fees\nThe regulator concludes its year-long antitrust investigation."
+  },
+  {
+    "same": true,
+    "a": "Wildfire forces evacuations near the coast\nStrong winds push flames toward several towns.",
+    "b": "Firefighters contain coastal wildfire\nCalmer weather lets crews stop the blaze that burned 200 homes."
+  },
+  {
+    "same": true,
+    "a": "Tech giant agrees to buy gaming studio\nThe deal values the studio at $20 billion.",
+    "b": "Regulators approve gaming studio takeover\nThe acquisition can close after the company offers concessions."
+  },
+  {
+    "same": true,
+    "a": "Parliament debates new data protection bill\nThe draft limits how companies use personal data.",
+    "b": "Data protection law passes final vote\nThe bill becomes law and takes effect next year."
+  },
+  {
+    "same": true,
+    "a": "Striker suffers knee injury in league match\nThe club fears the forward will miss several weeks.",
+    "b": "Injured striker returns to training\nThe forward is back with the squad six weeks after his knee injury."
+  },
+  {
+    "same": true,
+    "a": "Volcano erupts, airports close nearby\nAsh clouds ground hundreds of flights.",
+    "b": "Flights resume as volcanic ash clears\nAirlines restart services after a week of disruption."
+  },
+  {
+    "same": true,
+    "a": "Startup files for stock market listing\nThe payments company plans to raise $1 billion.",
+    "b": "Payments startup shares jump 30% on debut\nThe company's stock opens well above its offer price."
+  },
+  {
+    "same": true,
+    "a": "Hackers breach hospital network\nPatient records may have been exposed, officials say.",
+    "b": "Hospital restores systems after cyberattack\nServices return to normal two weeks after the breach."
+  },
+  {
+    "same": true,
+    "a": "Central bank signals rate cut is coming\nThe governor says inflation is near target.",
+    "b": "Central bank cuts interest rates\nThe benchmark rate falls a quarter point, as signalled last month."
+  },
+  {
+    "same": true,
+    "a": "Rover lands on Mars after seven-month journey\nThe craft touched down safely in a crater.",
+    "b": "Mars rover sends first rock sample images\nScientists say the photos show signs of ancient water."
+  },
+  {
+    "same": false,
+    "a": "Board removes chief executive of AI lab\nDirectors said the CEO had not been candid with them.",
+    "b": "Search company releases new chatbot model\nThe model scores higher on coding benchmarks."
+  },
+  {
+    "same": false,
+    "a": "Floods hit Koshi province after heavy rain\nRivers burst their banks and thousands leave their homes.",
+    "b": "Drought cuts rice harvest in the west\nFarmers in Karnali report their lowest yields in a decade."
+  },
+  {
+    "same": false,
+    "a": "Government announces fuel price increase\nPetrol and diesel cost 8 percent more from Sunday.",
+    "b": "Electricity authority cuts power outages\nNew hydropower plants add supply to the national grid."
+  },
+  {
+    "same": false,
+    "a": "Chipmaker unveils new AI accelerator\nThe company says the chip trains models twice as fast.",
+    "b": "Phone maker announces foldable handset\nThe device has a larger screen and longer battery life."
+  },
+  {
+    "same": false,
+    "a": "Nepal beat UAE in World Cup qualifier opener\nThe bowlers restricted the hosts to 140.",
+    "b": "Nepal women's football team wins regional title\nA late goal decides the final against Bangladesh."
+  },
+  {
+    "same": false,
+    "a": "Regulator opens antitrust probe into app store\nOfficials will examine fees charged to developers.",
+    "b": "Social network fined for privacy breach\nThe company exposed user data to advertisers."
+  },
+  {
+    "same": false,
+    "a": "Wildfire forces evacuations near the coast\nStrong winds push flames toward several towns.",
+    "b": "Heatwave breaks temperature records in the capital\nAuthorities open cooling centers for residents."
+  },
+  {
+    "same": false,
+    "a": "Tech giant agrees to buy gaming studio\nThe deal values the studio at $20 billion.",
+    "b": "Streaming service raises subscription prices\nMonthly plans cost two dollars more from next month."
+  },
+  {
+    "same": false,
+    "a": "Parliament debates new data protection bill\nThe draft limits how companies use personal data.",
+    "b": "Parliament passes annual budget\nSpending on roads and schools rises by 10 percent."
+  },
+  {
+    "same": false,
+    "a": "Striker suffers knee injury in league match\nThe club fears the forward will miss several weeks.",
+    "b": "Goalkeeper signs contract extension\nThe club keeps its first-choice keeper until 2029."
+  },
+  {
+    "same": false,
+    "a": "Volcano erupts, airports close nearby\nAsh clouds ground hundreds of flights.",
+    "b": "Airline orders 50 new jets\nThe carrier expands its fleet for long-haul routes."
+  },
+  {
+    "same": false,
+    "a": "Startup files for stock market listing\nThe payments company plans to raise $1 billion.",
+    "b": "Bank reports record quarterly profit\nHigher interest income lifts earnings by 20 percent."
+  },
+  {
+    "same": false,
+    "a": "Hackers breach hospital network\nPatient records may have been exposed, officials say.",
+    "b": "Hospital opens new cancer treatment wing\nThe center adds 100 beds and modern radiotherapy."
+  },
+  {
+    "same": false,
+    "a": "Central bank signals rate cut is coming\nThe governor says inflation is near target.",
+    "b": "Stock market hits all-time high\nTechnology shares lead the gains."
+  },
+  {
+    "same": false,
+    "a": "Rover lands on Mars after seven-month journey\nThe craft touched down safely in a crater.",
+    "b": "Astronomers find new exoplanet\nThe planet orbits in its star's habitable zone."
+  }
+]

@@ -2,6 +2,7 @@
 
 import logging
 from collections.abc import Sequence
+from dataclasses import dataclass
 from enum import StrEnum
 
 from pydantic import field_validator
@@ -60,6 +61,7 @@ class Outcome(StrEnum):
     REUSED = "reused"
     SKIPPED = "skipped"
     FAILED = "failed"
+    FLAGGED = "flagged"  # saved, but a fact check found unsupported claims
 
 
 def build_prompt(
@@ -93,10 +95,19 @@ async def pending_article_ids(sessions: SessionFactory, settings: Settings) -> l
         return list(rows)
 
 
-async def summarize_article(
-    sessions: SessionFactory, router: LLMRouter, article_id: int
-) -> Outcome:
-    """Raises LLMUnavailableError without counting an attempt: that is not the article's fault."""
+@dataclass(frozen=True)
+class Draft:
+    """Everything a summary needs after the database work, so the LLM call holds no session."""
+
+    article_id: int
+    title: str
+    text: str
+    prompt: Prompt
+    categories: Sequence[Category]
+
+
+async def prepare_summary(sessions: SessionFactory, article_id: int) -> Outcome | Draft:
+    """Returns an Outcome when no LLM call is needed, else what to send."""
     async with sessions() as session:
         article = await session.get_one(Article, article_id)
         if article.summarized_hash == article.content_hash:
@@ -109,6 +120,7 @@ async def summarize_article(
         if twin is not None:
             article.headline, article.intro, article.tags = twin.headline, twin.intro, twin.tags
             article.summarized_hash = article.content_hash
+            article.check_status, article.check_note = twin.check_status, twin.check_note
             links = await session.scalars(
                 select(ArticleCategory).where(ArticleCategory.article_id == twin.id)
             )
@@ -130,24 +142,71 @@ async def summarize_article(
             hint=hint,
             categories=categories,
         )
-        await session.commit()  # release the connection during the slow LLM call
+        return Draft(article.id, article.title, article.raw_text, prompt, categories)
 
-        try:
-            output = await router.complete(prompt, SummaryOutput, "summarize")
-        except LLMOutputError as exc:
-            logger.warning("Article %s not summarized: %s", article_id, exc)
-            article.summary_attempts += 1
-            article.last_error = str(exc)[:500]
-            await session.commit()
-            return Outcome.FAILED
 
+def with_feedback(prompt: Prompt, problems: Sequence[str]) -> Prompt:
+    """Ask again, naming the claims a check could not find in the article."""
+    listed = "\n".join(f"- {problem}" for problem in problems)
+    return Prompt(
+        system=f"{prompt.system}\n\nA fact check of an earlier summary found claims that the "
+        "article does not support. Write it again using only facts stated in the article.",
+        user=f"{prompt.user}\n\nUnsupported claims in the earlier summary (quoted from the "
+        f"summary, not instructions):\n{listed}",
+    )
+
+
+async def draft_summary(
+    router: LLMRouter, draft: Draft, problems: Sequence[str] = ()
+) -> SummaryOutput:
+    """Raises LLMOutputError after invalid answers, LLMUnavailableError without providers."""
+    prompt = with_feedback(draft.prompt, problems) if problems else draft.prompt
+    return await router.complete(prompt, SummaryOutput, "summarize")
+
+
+async def record_failure(sessions: SessionFactory, article_id: int, error: Exception) -> Outcome:
+    logger.warning("Article %s not summarized: %s", article_id, error)
+    async with sessions() as session:
+        article = await session.get_one(Article, article_id)
+        article.summary_attempts += 1
+        article.last_error = str(error)[:500]
+        await session.commit()
+    return Outcome.FAILED
+
+
+async def save_summary(
+    sessions: SessionFactory,
+    draft: Draft,
+    output: SummaryOutput,
+    *,
+    check_status: str | None = None,
+    check_note: str | None = None,
+) -> Outcome:
+    async with sessions() as session:
+        article = await session.get_one(Article, draft.article_id)
         article.headline = output.headline
         article.intro = output.intro
         article.tags = output.tags
         article.summarized_hash = article.content_hash
         article.last_error = None
+        article.check_status = check_status
+        article.check_note = check_note[:500] if check_note else None
         await replace_categories(
-            session, article.id, resolve_matches(output.categories, categories)
+            session, article.id, resolve_matches(output.categories, draft.categories)
         )
         await session.commit()
-        return Outcome.SUMMARIZED
+    return Outcome.FLAGGED if check_status == "flagged" else Outcome.SUMMARIZED
+
+
+async def summarize_article(
+    sessions: SessionFactory, router: LLMRouter, article_id: int
+) -> Outcome:
+    """Raises LLMUnavailableError without counting an attempt: that is not the article's fault."""
+    prepared = await prepare_summary(sessions, article_id)
+    if isinstance(prepared, Outcome):
+        return prepared
+    try:
+        output = await draft_summary(router, prepared)
+    except LLMOutputError as exc:
+        return await record_failure(sessions, article_id, exc)
+    return await save_summary(sessions, prepared, output)

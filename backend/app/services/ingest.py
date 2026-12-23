@@ -13,7 +13,7 @@ from app.core.config import Settings
 from app.core.db import SessionFactory
 from app.models import Article, Source
 from app.services.fetchers.base import Fetcher, FetchError, RawArticle
-from app.services.fetchers.extract import full_text
+from app.services.fetchers.extract import complete_article
 from app.services.fetchers.http import PoliteClient
 from app.services.fetchers.urls import sha256_hex, url_hash
 
@@ -58,18 +58,18 @@ async def ingest_source(
     if not new:
         return 0
 
-    texts = await asyncio.gather(*(full_text(client, i.url, i.text) for i in new.values()))
+    completed = await asyncio.gather(*(complete_article(client, item) for item in new.values()))
     rows = [
         {
             "source_id": source.id,
             "url": item.url,
             "url_hash": key,
             "title": item.title.replace("\x00", ""),
-            "raw_text": text,
-            "content_hash": sha256_hex(f"{item.title}\n{text}"),
+            "raw_text": item.text,
+            "content_hash": sha256_hex(f"{item.title}\n{item.text}"),
             "published_at": item.published_at,
         }
-        for (key, item), text in zip(new.items(), texts, strict=True)
+        for key, item in zip(new, completed, strict=True)
     ]
     async with sessions() as session:
         # Two feeds can carry the same link at the same time; the unique hash decides.

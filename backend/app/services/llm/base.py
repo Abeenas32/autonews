@@ -1,6 +1,7 @@
 """LLM provider interface and errors."""
 
 import json
+from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from typing import Any, Protocol
 
@@ -26,6 +27,15 @@ class Prompt:
 @dataclass(frozen=True)
 class Completion:
     text: str
+    tokens_in: int = 0
+    tokens_out: int = 0
+
+
+@dataclass(frozen=True)
+class StreamPart:
+    """A piece of a streamed answer. Token counts arrive once, usually at the end."""
+
+    text: str = ""
     tokens_in: int = 0
     tokens_out: int = 0
 
@@ -60,6 +70,7 @@ class LLMProvider(Protocol):
     @property
     def model(self) -> str: ...
     async def generate(self, prompt: Prompt, schema: dict[str, Any]) -> Completion: ...
+    def stream(self, prompt: Prompt) -> AsyncIterator[StreamPart]: ...
 
 
 def extract_json(text: str) -> str:

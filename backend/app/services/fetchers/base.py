@@ -17,6 +17,8 @@ class RawArticle(BaseModel):
     title: str
     text: str
     published_at: datetime
+    # False when the feed gave no date, or one stamped on many items at once.
+    date_is_reliable: bool = True
 
 
 class Fetcher(Protocol):

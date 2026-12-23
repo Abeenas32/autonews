@@ -1,0 +1,390 @@
+@import "tailwindcss";
+
+/* ── Design tokens ────────────────────────────────────────────────────────────
+   Monochrome: black, white and a few neutral greys. The only hues are the
+   user's own category colors, shown as small markers, and the danger color.
+   Every text color meets WCAG AA on --surface and --canvas. */
+:root {
+  color-scheme: light dark;
+
+  --canvas: #f5f5f7; /* page */
+  --surface: #ffffff; /* reading sheet, inputs */
+  --fill: #ececef; /* quiet controls, code, selected */
+  --ink: #1d1d1f; /* text, primary buttons */
+  --muted: #6e6e73; /* secondary text: 4.9:1 on white */
+  --line: #d9d9de; /* hairlines */
+  --line-strong: #a1a1a6; /* control borders */
+  --danger: #c4001a;
+
+  --radius-sm: 0.375rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 1rem;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --duration-fast: 150ms;
+  --duration-base: 250ms;
+  --duration-slow: 500ms;
+
+  --z-header: 30;
+  --z-toast: 50;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: #000000;
+    --surface: #111113;
+    --fill: #1f1f22;
+    --ink: #f5f5f7;
+    --muted: #a1a1a6; /* 7.6:1 on --surface */
+    --line: #2c2c2f;
+    --line-strong: #5a5a5f;
+    --danger: #ff6b6b;
+  }
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-fill: var(--fill);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-danger: var(--danger);
+
+  --font-sans: var(--font-geist), var(--font-devanagari), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+
+  --ease-out: var(--ease-out);
+  --ease-in-out: var(--ease-in-out);
+
+  /* Type scale: editorial display down to captions. */
+  --text-display: clamp(2.25rem, 1.6rem + 2.8vw, 3.5rem);
+  --text-display--line-height: 1.05;
+  --text-display--letter-spacing: -0.035em;
+  --text-title: clamp(1.75rem, 1.45rem + 1.2vw, 2.25rem);
+  --text-title--line-height: 1.12;
+  --text-title--letter-spacing: -0.028em;
+  --text-headline: 1.3125rem;
+  --text-headline--line-height: 1.3;
+  --text-headline--letter-spacing: -0.017em;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.6;
+  --text-caption: 0.875rem;
+  --text-caption--line-height: 1.45;
+  --text-eyebrow: 0.75rem;
+  --text-eyebrow--line-height: 1.3;
+  --text-eyebrow--letter-spacing: 0.06em;
+
+  --container-read: 42rem;
+  --container-page: 64rem;
+
+  --animate-rise: rise var(--duration-slow) var(--ease-out) both;
+  --animate-fade: fade var(--duration-base) var(--ease-out) both;
+  --animate-pulse-soft: pulse-soft 1.6s var(--ease-in-out) infinite;
+  --animate-flow: flow 1.4s var(--ease-in-out) infinite;
+  --animate-ping-soft: ping-soft 2s var(--ease-out) infinite;
+}
+
+/* A packet travelling down a connector: reports flowing into the summary. */
+@keyframes flow {
+  from {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  30%,
+  70% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(400%);
+    opacity: 0;
+  }
+}
+
+/* The "live" dot's ring. */
+@keyframes ping-soft {
+  from {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+  to {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+/* Fills a stage bar over the stage's length (set --stage-ms). */
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pulse-soft {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background: var(--canvas);
+    color: var(--ink);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    font-feature-settings: "ss01", "cv11";
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: var(--ink);
+    color: var(--surface);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+    border-radius: var(--radius-sm);
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  a,
+  button {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* Motion is decoration: none of it for readers who ask for less. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ── Components ──────────────────────────────────────────────────────────── */
+
+@utility field {
+  width: 100%;
+  min-height: 2.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  padding: 0.5625rem 0.875rem;
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+
+  &::placeholder {
+    color: var(--muted);
+  }
+
+  &:hover {
+    border-color: var(--muted);
+  }
+
+  &:focus-visible {
+    outline: none;
+    border-color: var(--ink);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--ink) 14%, transparent);
+  }
+}
+
+/* Secondary button: hairline outline. Pair with button-primary / -quiet / -danger. */
+@utility button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  padding: 0.5rem 1.125rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+
+  &:hover:not(:disabled) {
+    border-color: var(--ink);
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+  }
+}
+
+@utility button-primary {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--surface);
+
+  &:hover:not(:disabled) {
+    background: color-mix(in oklab, var(--ink) 86%, var(--surface));
+  }
+}
+
+@utility button-quiet {
+  background: transparent;
+  border-color: transparent;
+
+  &:hover:not(:disabled) {
+    background: var(--fill);
+    border-color: transparent;
+  }
+}
+
+@utility button-danger {
+  color: var(--danger);
+
+  &:hover:not(:disabled) {
+    border-color: var(--danger);
+  }
+}
+
+/* Square icon button: 44 px touch target. */
+@utility icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+  color: var(--muted);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+
+  &:hover:not(:disabled) {
+    background: var(--fill);
+    color: var(--ink);
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.92);
+  }
+
+  &[aria-pressed="true"] {
+    background: var(--ink);
+    color: var(--surface);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+  }
+}
+
+/* Text link with an underline that draws in on hover. */
+@utility link {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);
+  transition: text-decoration-color var(--duration-fast) var(--ease-out);
+
+  &:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+/* Headline links: no underline until hovered. */
+@utility link-quiet {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.18em;
+  text-decoration-color: transparent;
+  transition: text-decoration-color var(--duration-base) var(--ease-out);
+
+  &:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+@utility eyebrow {
+  font-size: var(--text-eyebrow);
+  line-height: var(--text-eyebrow--line-height);
+  letter-spacing: var(--text-eyebrow--letter-spacing);
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* The reading sheet that holds a page's content. */
+@utility sheet {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+
+/* A loading placeholder. */
+@utility skeleton {
+  background: var(--fill);
+  border-radius: var(--radius-sm);
+  animation: var(--animate-pulse-soft);
+}
+
+/* Staggered entrance: set --i on each item (0, 1, 2 …). */
+@utility stagger {
+  animation: var(--animate-rise);
+  animation-delay: calc(min(var(--i, 0), 8) * 40ms);
+}
+
+/* A dot grid that fades out toward the edges: depth without colour. */
+@utility dot-grid {
+  background-image: radial-gradient(var(--line-strong) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse 55% 60% at 78% 40%, #000 25%, transparent 70%);
+}
