@@ -20,9 +20,7 @@ function first(value: RawParam): string | undefined {
 }
 
 /** Reads the address bar, where anything can be typed. */
-export function parseFeedParams(
-  raw: Record<string, RawParam>,
-): FeedParams & { page: number } {
+export function parseFeedParams(raw: Record<string, RawParam>): FeedParams & { page: number } {
   const page = Number(first(raw.page) ?? 1);
   return {
     category: first(raw.category),

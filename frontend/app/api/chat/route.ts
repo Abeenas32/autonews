@@ -7,7 +7,8 @@ const fail = (status: number, detail: string) => Response.json({ detail }, { sta
 
 /** Passes the answer stream on, so the API token never reaches the browser. */
 export async function POST(request: Request): Promise<Response> {
-  if (!(await isSignedIn())) return fail(401, "Your session has ended. Reload the page to sign in.");
+  if (!(await isSignedIn()))
+    return fail(401, "Your session has ended. Reload the page to sign in.");
   try {
     const response = await fetch(`${API_URL}/chat`, {
       method: "POST",

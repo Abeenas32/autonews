@@ -16,10 +16,7 @@ async function run(change: () => Promise<unknown>): Promise<ActionResult> {
   return { ok: true };
 }
 
-export async function saveCategory(
-  id: number | null,
-  input: CategoryInput,
-): Promise<ActionResult> {
+export async function saveCategory(id: number | null, input: CategoryInput): Promise<ActionResult> {
   return run(() => (id === null ? api.createCategory(input) : api.updateCategory(id, input)));
 }
 

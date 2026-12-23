@@ -87,8 +87,7 @@ it("rates a story and takes the rating back", async () => {
   await waitFor(() => expect(rateStory).toHaveBeenLastCalledWith(1, null));
 });
 
-const manager = () =>
-  render(<CategoryManager categories={[TECH, SPORTS, OTHER]} status={IDLE} />);
+const manager = () => render(<CategoryManager categories={[TECH, SPORTS, OTHER]} status={IDLE} />);
 
 it("adds a category", async () => {
   manager();

@@ -48,5 +48,12 @@ export function groupByDay(stories: Story[], now: Date, timeZone: string): DayGr
 
 /** "a, b,, a" becomes ["a", "b"]. */
 export function parseKeywords(text: string): string[] {
-  return [...new Set(text.split(/[,\n]/).map((word) => word.trim()).filter(Boolean))];
+  return [
+    ...new Set(
+      text
+        .split(/[,\n]/)
+        .map((word) => word.trim())
+        .filter(Boolean),
+    ),
+  ];
 }
