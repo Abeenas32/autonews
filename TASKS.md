@@ -116,6 +116,7 @@ Features: story timelines (#10), multi-agent pipeline (#11), MCP server (#12)
 - [x] LLM writes timeline entries ("Day 1 → Day 3 → Day 5")
 - [x] Timeline view on the story page
 - [x] Tune the thread threshold (`python -m evals.run_thread_eval`; local 0.60, Gemini 0.80, NVIDIA estimated)
+- [x] Linking rule checked on real data: chapters at least 12 hours apart, two shared tags or a clearly closer match (13 threads, 12 real sagas)
 
 ### Multi-agent pipeline (LangGraph)
 Runs next to the linear pipeline; cron keeps the linear one until the checker proves itself (README).

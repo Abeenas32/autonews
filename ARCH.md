@@ -156,7 +156,7 @@ Broad questions ("what happened in AI this week?") name nothing to search for, s
 - Daily 07:00 Asia/Kathmandu (01:15 UTC): top 10 ranked stories grouped by category → Telegram. The `digests` table prevents a second one on the same day.
 
 ### 4.6 Timelines
-- Clustering asks "same event within 48 hours?". Threads ask "next chapter of the same saga within 14 days?". Each story without a thread looks back at its 3 nearest earlier stories by centroid similarity and joins one when `same_thread(similarity, shared_tags, threshold)` says so. The threshold is lower than for clustering, so tags shared by the stories' articles (people, teams, companies) back it up.
+- Clustering asks "same event within 48 hours?". Threads ask "next chapter of the same saga within 14 days?". Each story without a thread looks back at its 3 nearest stories seen 12 hours to 14 days earlier (closer in time, a similar story is a duplicate the clustering missed, not a next chapter) by centroid similarity and joins one when `same_thread(similarity, shared_tags, threshold)` says so: similarity at or above the provider's threshold, and either two shared tags (people, teams, places; compared case- and hyphen-insensitively) or a similarity 0.1 above the threshold. One shared tag is often only the topic ("nfl"), and older articles have no tags at all.
 - A thread whose story count grew gets a new timeline: one LLM call writes a title and one sentence per chapter. Unknown or repeated story ids in the answer are dropped. Dates come from the stories, never from the model.
 - The API returns every story of the thread, oldest first. A chapter the timeline was not yet written for shows its summary.
 

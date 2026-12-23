@@ -55,7 +55,7 @@ flowchart LR
 2. **Summarize and categorize.** One structured LLM call per article returns the headline, the intro and the matching categories, chosen from the `categories` table. Article text is untrusted: it goes inside a randomly delimited block and the model is told to treat it as data. The result is cached by content hash.
 3. **Embed.** Each article becomes a vector.
 4. **Merge into stories.** An article whose vector is close enough to a recent story joins it; otherwise it starts one. A story with several reports gets one merged summary.
-5. **Link into timelines.** A new story close to an earlier one (days apart, similar vector, shared names) joins its thread, and the LLM writes one line per chapter. Dates come from the stories, never from the model.
+5. **Link into timelines.** A new story close to an earlier one (at least 12 hours later, similar vector, and two shared names or a clearly closer vector) joins its thread, and the LLM writes one line per chapter. Dates come from the stories, never from the model.
 6. **Alerts.** Watched names and topics are matched against new stories and sent to Telegram.
 7. **Index for chat and prune.** Article text is cut into chunks for search; old text and vectors are removed to stay inside the free database.
 
@@ -164,7 +164,7 @@ On this set, vectors alone put the right article first most often. Keywords are 
 
 **Merging duplicates:** 60 hand-written pairs, including near misses such as two matches of one series. No different stories are merged with either model. The local model finds 96% of the duplicates (threshold 0.80), `gemini-embedding-2` finds all of them (0.89).
 
-**Timelines:** 30 hand-written pairs of stories on different days, half of them chapters of one saga (a firing, then the return) and half only on the same topic. Measured on 22 December 2026 on story similarity alone; shared tags come on top in the pipeline.
+**Timelines:** 30 hand-written pairs of stories on different days, half of them chapters of one saga (a firing, then the return) and half only on the same topic. Measured on 22 December 2026 on story similarity alone; the pipeline also asks for two shared tags or a clearly closer match.
 
 | Model | Threshold | Precision | Recall |
 |---|---|---|---|
@@ -172,6 +172,8 @@ On this set, vectors alone put the right article first most often. Keywords are 
 | `gemini-embedding-2` | 0.80 | 1.00 | 1.00 |
 
 The hardest negative for both is Nepal's cricket and football teams winning in the same week: similar words, unrelated sagas. NVIDIA's embedding endpoint was down on that day, so its thresholds are still estimates.
+
+On real data (204 stories, Gemini, 23 December 2026) the first rule made 19 threads, and two kinds of mistakes showed up. Reports of one game a few hours apart became "chapters": duplicates the merge step had missed. Stories that only shared a topic, such as two NFL games, were linked too; their similarity (0.80–0.89) overlaps that of true chapters, so raising the threshold would lose real sagas. Asking for 12 hours between chapters and two shared tags left 13 threads, 12 of them real sagas (a Test series, the Crimea bridge strikes, a no-confidence vote); the odd one out joins two volleyball profiles.
 
 **Agents vs linear pipeline:** the 8 summary cases, run through the plain summary call and through the agent path (summary, fact check, one rewrite if the check fails).
 
