@@ -11,6 +11,7 @@ from app.services.timeline import (
     TimelineEntry,
     TimelineOutput,
     link_pending,
+    normalize_tag,
     same_thread,
     write_timelines,
 )
@@ -40,6 +41,21 @@ def test_clear_cases() -> None:
     assert not same_thread(0.2, shared_tags=0, threshold=0.7)
 
 
+def test_tags_decide_close_calls() -> None:
+    # Above the threshold: two shared names link, one (often just the topic) needs a
+    # clearly closer match, and so do untagged stories.
+    assert same_thread(0.72, shared_tags=2, threshold=0.7)
+    assert not same_thread(0.72, shared_tags=1, threshold=0.7)
+    assert not same_thread(0.72, shared_tags=0, threshold=0.7)
+    assert same_thread(0.81, shared_tags=0, threshold=0.7)
+    # Below the threshold, tags alone never link.
+    assert not same_thread(0.65, shared_tags=5, threshold=0.7)
+
+
+def test_tags_compare_by_name() -> None:
+    assert normalize_tag("Travis-Head") == normalize_tag("travis  head") == "travis head"
+
+
 async def test_links_a_saga_across_days(world: World, settings: Settings) -> None:
     await world.add_story(vector=vec(1, 0.05), last_updated=days_ago(5), tags=SAGA)
     await world.add_story(vector=vec(1, 0.1), last_updated=days_ago(3), tags=SAGA)
@@ -54,6 +70,13 @@ async def test_links_a_saga_across_days(world: World, settings: Settings) -> Non
 
     again = await link_pending(world.sessions, settings)
     assert (again.linked, again.new_threads) == (0, 0)
+
+
+async def test_same_day_reports_are_not_chapters(world: World, settings: Settings) -> None:
+    # Two reports of one game, hours apart: a missed duplicate, not a saga.
+    await world.add_story(vector=vec(1), last_updated=days_ago(0.3), tags=SAGA)
+    await world.add_story(vector=vec(1), last_updated=days_ago(0.2), tags=SAGA)
+    assert (await link_pending(world.sessions, settings)).linked == 0
 
 
 async def test_only_looks_inside_the_window(world: World, settings: Settings) -> None:

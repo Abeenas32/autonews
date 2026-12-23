@@ -23,6 +23,8 @@ from app.services.llm.router import LLMRouter
 logger = logging.getLogger(__name__)
 
 CANDIDATES = 3  # nearest earlier stories to try
+MIN_SHARED_TAGS = 2  # one shared tag is often just the topic ("nfl", "cricket")
+TAG_MARGIN = 0.1  # extra similarity that links stories with fewer shared tags
 MAX_TIMELINE_STORIES = 12  # newest stories sent to the LLM
 
 
@@ -67,15 +69,24 @@ def same_thread(similarity: float, *, shared_tags: int, threshold: float) -> boo
     the number of tags their articles have in common, `threshold` the provider's
     `thread_similarity`.
     """
-    # TODO(human): decide when two stories belong to one thread.
-    raise NotImplementedError
+    if similarity < threshold:
+        return False
+    # Shared names tell a saga from a topic: two NFL games read alike and share "nfl",
+    # a saga shares its people and places too. Older articles have no tags, so a much
+    # closer match is enough on its own.
+    return shared_tags >= MIN_SHARED_TAGS or similarity >= threshold + TAG_MARGIN
 
 
 async def story_tags(session: AsyncSession, story_id: int) -> set[str]:
     rows = await session.scalars(
         select(func.unnest(Article.tags)).where(Article.story_id == story_id).distinct()
     )
-    return set(rows)
+    return {normalize_tag(tag) for tag in rows}
+
+
+def normalize_tag(tag: str) -> str:
+    """'Travis-Head' and 'travis head' are the same name."""
+    return " ".join(tag.replace("-", " ").replace("_", " ").lower().split())
 
 
 async def _link(session: AsyncSession, story_id: int, settings: Settings) -> bool | None:
@@ -90,7 +101,8 @@ async def _link(session: AsyncSession, story_id: int, settings: Settings) -> boo
             .where(
                 Story.id != story_id,
                 Story.centroid.is_not(None),
-                Story.first_seen < story.first_seen,
+                Story.first_seen
+                <= story.first_seen - timedelta(hours=settings.thread_min_gap_hours),
                 Story.first_seen >= story.first_seen - timedelta(days=settings.thread_window_days),
             )
             .order_by(distance)

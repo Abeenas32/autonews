@@ -66,6 +66,9 @@ class Settings(BaseSettings):
         default_factory=lambda: {"nvidia": 0.6, "gemini": 0.8, "local": 0.6}
     )
     thread_window_days: int = Field(default=14, gt=0)
+    # Closer than this, a similar story is another report of the same event (one the
+    # clustering missed), not its next chapter.
+    thread_min_gap_hours: int = Field(default=12, ge=0)
 
     # Telegram: alerts and the digest are skipped without both values.
     telegram_bot_token: SecretStr | None = None
